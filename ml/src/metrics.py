@@ -11,17 +11,31 @@ Words used below, per crop:
   missed disease = a diseased leaf answered "healthy"         (false negative for "sick")
   false alarm    = a healthy leaf NOT answered "healthy"      (false positive for "sick", includes "not sure")
 """
+import json
 from pathlib import Path
 
 import numpy as np
 
 NOT_SURE = -1
-HEALTHY = 0  # index of <crop>_healthy in every disease head (configs/classes.json)
+HEALTHY = 0  # index of <crop>_healthy / symptom_healthy in every disease head and the general head (configs/classes.json)
+
+
+def _lab_sources() -> set[str]:
+    """Sources photographed on a plain background (lab-like). PlantVillage, plus folder datasets marked "field": false."""
+    cfg = Path(__file__).resolve().parents[1] / "configs/folder_datasets.json"
+    lab = {"plantvillage"}
+    if cfg.exists():
+        lab |= {d["tag"] for d in json.loads(cfg.read_text())["datasets"] if d.get("field") is False}
+    return lab
+
+
+LAB_SOURCES = _lab_sources()
 
 
 # ---------- photo sources ----------
 def source_of(path: str) -> str:
-    """plantvillage, pp2021, or the Roboflow project tag (fieldplant, plantdoc-dxufs, ...), from the file name."""
+    """plantvillage, pp2021, the Roboflow project tag (fieldplant, plantdoc-dxufs, ...) or a dataset tag
+    (cds, asdid, jicwheat, inat, ...), from the file name prefix."""
     name = Path(path).name
     if name.startswith("pv_"):
         return "plantvillage"
@@ -31,8 +45,8 @@ def source_of(path: str) -> str:
 
 
 def is_field(path: str) -> bool:
-    """Everything that is not a PlantVillage lab photo counts as a field photo."""
-    return source_of(path) != "plantvillage"
+    """Everything that is not a lab-style photo (PlantVillage, plain-background datasets) counts as a field photo."""
+    return source_of(path) not in LAB_SOURCES
 
 
 def matches(source: str, wanted) -> bool:
@@ -148,18 +162,21 @@ def evaluate_head(head, labels, lva, yva, field_va, lte, yte, src_te, threshold=
     lva/lte: logits, yva/yte: true index, field_va: bool per val photo, src_te: source name per test photo.
     Returns (temperature, tau_h or None, metrics dict)."""
     crop_head = head != "plant"
-    t = fit_temperature(lva, yva)
+    t = fit_temperature(lva, yva) if len(yva) else 1.0
     pva, pte = softmax(lva / t), softmax(lte / t)
     tau, sweep = None, None
     if crop_head:
         # Tune on field validation photos when there are enough diseased ones; else on all validation photos.
         use = field_va if ((yva != HEALTHY) & field_va).sum() >= 20 else np.ones_like(field_va)
-        tau, sweep = tune_healthy_threshold(pva[use], yva[use], threshold, max_missed)
-        sweep = {"tuned_on": "field validation photos" if use is field_va else "all validation photos",
-                 "rows": sweep}
+        if use.any():
+            tau, sweep = tune_healthy_threshold(pva[use], yva[use], threshold, max_missed)
+            sweep = {"tuned_on": "field validation photos" if use is field_va else "all validation photos",
+                     "rows": sweep}
+        else:
+            tau = threshold
     plain = decide(pte, threshold, None)
     final = decide(pte, threshold, tau if crop_head else threshold)
-    field_te = np.array([s != "plantvillage" for s in src_te], dtype=bool)
+    field_te = np.array([s not in LAB_SOURCES for s in src_te], dtype=bool)
     m = {
         "temperature": t,
         "healthy_threshold": tau,

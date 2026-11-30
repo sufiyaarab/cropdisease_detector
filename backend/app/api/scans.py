@@ -9,7 +9,7 @@ from fastapi.responses import Response
 from app.config import settings
 from app.deps import current_user, get_model, get_store
 from app.errors import AppError
-from app.pipeline.classes import CLASSES
+from app.pipeline.classes import classes_for
 from app.pipeline.diagnose import diagnose
 from app.pipeline.explain import occlusion_map
 from app.pipeline.model import Classifier
@@ -81,7 +81,7 @@ async def create_scan(
         result.severity = estimate_severity(images, has_disease=found.top.category != "healthy")
         if settings.show_attention and found.top.category != "healthy":
             index = result.severity.photo_index
-            class_index = [c.label for c in CLASSES[crop]].index(found.top.label)
+            class_index = [c.label for c in classes_for(crop)].index(found.top.label)
             grid = occlusion_map(model, images[index], crop, class_index)
             result.attention = Attention(photo_index=index, grid=grid)
 

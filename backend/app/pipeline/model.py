@@ -10,14 +10,14 @@ from typing import Protocol
 import numpy as np
 from PIL import Image
 
-from app.pipeline.classes import CLASSES
+from app.pipeline.classes import classes_for
 
 
 class Classifier(Protocol):
     version: str
 
     def predict(self, image: Image.Image, crop: str) -> np.ndarray:
-        """Return calibrated probabilities, one per class in CLASSES[crop] order."""
+        """Return calibrated probabilities, one per class in classes_for(crop) order."""
         ...
 
 
@@ -44,7 +44,7 @@ class StubClassifier:
         small = image.resize((32, 32))
         seed = int.from_bytes(hashlib.sha256(small.tobytes()).digest()[:8], "big")
         rng = np.random.default_rng(seed)
-        n = len(CLASSES[crop])
+        n = len(classes_for(crop))
         logits = rng.normal(0.0, 1.0, n)
         logits[rng.integers(n)] += 3.2
         return softmax(logits, self.temperature)

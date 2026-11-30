@@ -1,6 +1,6 @@
 """Compare datasets and loss settings on the same test photos (heads only, frozen backbone: fine on a CPU).
 
-Every run in ml/configs/experiments.json trains the four heads on cached EfficientNet-B0 features, using only
+Every run in ml/configs/experiments.json trains every head on cached EfficientNet-B0 features, using only
 its own sources for training and validation, then:
   1. fits the temperature and the healthy threshold tau_h on its own validation photos,
   2. is scored for SELECTION on one shared set: the field photos of the validation split, from every source
@@ -110,7 +110,10 @@ def summarise(results, heads, args):
                "gamma": r["run"]["focal_gamma"], "wd": r["run"].get("weight_decay", 1e-4), "n_train": r["n_train"]}
         sel = [r["heads"][c]["selection_field_val"]["macro_f2"] for c in crops
                if c in r["heads"] and "selection_field_val" in r["heads"][c]]
-        row["selection_val_field_macro_f2"] = round(float(np.mean(sel)), 4) if len(sel) == len(crops) else None
+        # Mean over the heads this run could train (a run without wheat photos has no wheat head). Compare runs
+        # with the same "heads" count; the general head is included, so house plants count too.
+        row["heads"] = len(sel)
+        row["selection_val_field_macro_f2"] = round(float(np.mean(sel)), 4) if sel else None
         for c in crops:
             m = r["heads"].get(c, {})
             f = m.get("app_rule_field_photos") or m.get("app_rule_all_photos") or {}
@@ -129,24 +132,25 @@ def summarise(results, heads, args):
         w.writeheader()
         w.writerows(rows)
 
-    best = max((r for r in rows if r["selection_val_field_macro_f2"] is not None),
+    most = max((r["heads"] for r in rows), default=0)
+    best = max((r for r in rows if r["selection_val_field_macro_f2"] is not None and r["heads"] == most),
                key=lambda r: r["selection_val_field_macro_f2"], default=None)
     lines = ["# Dataset and loss comparison (frozen backbone, heads only)", "",
              f"Same test photos for every run. App rule: disease if p >= {args.threshold}; healthy only if "
              f"p_healthy >= tau_h, tuned on each run's validation photos for at most {args.max_missed:.0%} missed diseases.",
-             "Selection score = mean macro-F2 of the disease heads on the shared field validation photos "
-             "(choose by this, not by the test columns).", "",
+             "Selection score = mean macro-F2 of the disease heads and the general head on the shared field validation "
+             "photos (choose by this, not by the test columns; only compare runs with the same number of heads).", "",
              "## Field test photos, per crop (macro precision / recall / missed-disease rate / false-alarm rate)", "",
-             "| Run | λ | β | γ | wd | Selection F2 | " + " | ".join(f"{c} P / R / missed / false alarm" for c in crops) + " |",
-             "|" + "---|" * (6 + len(crops))]
+             "| Run | λ | β | γ | wd | heads | Selection F2 | " + " | ".join(f"{c} P / R / missed / false alarm" for c in crops) + " |",
+             "|" + "---|" * (7 + len(crops))]
     for r in rows:
         cells = [f"{fmt(r[f'{c}_P'])} / {fmt(r[f'{c}_R'])} / {fmt(r[f'{c}_missed'])} / {fmt(r[f'{c}_false_alarm'])}"
                  for c in crops]
         name = f"**{r['run']}**" if best is r else r["run"]
-        lines.append(f"| {name} | {r['lambda']} | {r['beta']} | {r['gamma']} | {r['wd']:g} | {fmt(r['selection_val_field_macro_f2'])} | "
+        lines.append(f"| {name} | {r['lambda']} | {r['beta']} | {r['gamma']} | {r['wd']:g} | {r['heads']} | {fmt(r['selection_val_field_macro_f2'])} | "
                      + " | ".join(cells) + " |")
     src_cols = [k for k in keys if k.startswith("test_")]
-    lines += ["", "## Cross-dataset: test macro-F1 per source (mean of the three crops)", "",
+    lines += ["", "## Cross-dataset: test macro-F1 per source (mean of the heads that source has photos for)", "",
               "| Run | " + " | ".join(k[5:-9] for k in src_cols) + " |", "|" + "---|" * (1 + len(src_cols))]
     for r in rows:
         lines.append(f"| {r['run']} | " + " | ".join(fmt(r.get(k)) for k in src_cols) + " |")
@@ -167,11 +171,12 @@ def main():
     ap.add_argument("--aug-copies", type=int, default=1)
     ap.add_argument("--threshold", type=float, default=0.70)
     ap.add_argument("--max-missed", type=float, default=0.05)
+    ap.add_argument("--max-per-folder", type=int, default=None, help="same as train.py")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
     raw, heads = load_classes()
-    split = list_split(args.data, raw)
+    split = list_split(args.data, raw, max_per_folder=args.max_per_folder)
     present = {source_of(p) for s in split.values() for p, _ in s}
     print("sources in data:", sorted(present), {k: len(v) for k, v in split.items()}, flush=True)
     xtr, xva, xte = cached_features(args, split)

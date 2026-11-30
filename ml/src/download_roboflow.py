@@ -29,9 +29,10 @@ SCENE_MAX_SIDE = 1280  # whole photos kept for eval_scenes.py are shrunk to this
 
 
 def our_labels() -> set[str]:
-    """Disease labels plus other_plant (photos of plants we don't support, for the plant head)."""
-    classes = json.loads((ROOT / "configs/classes.json").read_text())
-    return {lab for labels in classes["disease"].values() for lab in labels} | {"other_plant"}
+    """Every data folder name we accept: disease labels, <plant>__<symptom>, or a bare plant (see labels.py)."""
+    import labels as L
+
+    return L.valid_folders(L.load_raw())
 
 
 def download(entry: dict, cache: Path) -> Path:

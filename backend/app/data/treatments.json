@@ -415,5 +415,651 @@
         "suitability_check": false
       }
     ]
+  },
+  "wheat_healthy": {
+    "summary": "No disease signs found on this leaf. Keep scouting regularly.",
+    "steps": [
+      {
+        "title": "Scout the field",
+        "detail": "Walk the field in a W pattern and check leaves on 20 or more plants to see how far it has spread.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Check again in a week",
+        "detail": "Take a new photo in about 7 days to see whether the problem is spreading.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      }
+    ]
+  },
+  "wheat_stripe_rust": {
+    "summary": "A fungal rust that makes yellow-orange stripes of pustules along the leaf. Spreads fast in cool, wet weather.",
+    "steps": [
+      {
+        "title": "Scout the field",
+        "detail": "Walk the field in a W pattern and check leaves on 20 or more plants to see how far it has spread.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Talk to an agronomist",
+        "detail": "Field crop decisions (resistant varieties, timing) depend on your area and crop stage. Ask a local crop advisor or OMAFRA's Agricultural Information Contact Centre.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Choose resistant varieties",
+        "detail": "Next season, pick a variety rated resistant to this disease for your region.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      }
+    ]
+  },
+  "wheat_leaf_rust": {
+    "summary": "A fungal rust with small, round orange-brown pustules scattered on the leaf.",
+    "steps": [
+      {
+        "title": "Scout the field",
+        "detail": "Walk the field in a W pattern and check leaves on 20 or more plants to see how far it has spread.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Talk to an agronomist",
+        "detail": "Field crop decisions (resistant varieties, timing) depend on your area and crop stage. Ask a local crop advisor or OMAFRA's Agricultural Information Contact Centre.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Choose resistant varieties",
+        "detail": "Next season, pick a variety rated resistant to this disease for your region.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      }
+    ]
+  },
+  "wheat_septoria": {
+    "summary": "A fungal leaf blotch: yellow to brown patches with tiny black dots, starting on lower leaves.",
+    "steps": [
+      {
+        "title": "Scout the field",
+        "detail": "Walk the field in a W pattern and check leaves on 20 or more plants to see how far it has spread.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Rotate crops",
+        "detail": "Do not plant the same crop in the field next year. Most leaf diseases survive on old crop residue.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Manage residue",
+        "detail": "Bury or break down infected crop residue after harvest so the disease has less to overwinter on.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Choose resistant varieties",
+        "detail": "Next season, pick a variety rated resistant to this disease for your region.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      }
+    ]
+  },
+  "wheat_powdery_mildew": {
+    "summary": "A fungus that makes white, powdery patches on leaves, worst in dense, humid crops.",
+    "steps": [
+      {
+        "title": "Scout the field",
+        "detail": "Walk the field in a W pattern and check leaves on 20 or more plants to see how far it has spread.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Talk to an agronomist",
+        "detail": "Field crop decisions (resistant varieties, timing) depend on your area and crop stage. Ask a local crop advisor or OMAFRA's Agricultural Information Contact Centre.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Choose resistant varieties",
+        "detail": "Next season, pick a variety rated resistant to this disease for your region.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      }
+    ]
+  },
+  "barley_healthy": {
+    "summary": "No disease signs found on this leaf. Keep scouting regularly.",
+    "steps": [
+      {
+        "title": "Scout the field",
+        "detail": "Walk the field in a W pattern and check leaves on 20 or more plants to see how far it has spread.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Check again in a week",
+        "detail": "Take a new photo in about 7 days to see whether the problem is spreading.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      }
+    ]
+  },
+  "barley_net_blotch": {
+    "summary": "A fungal disease with brown blotches crossed by a dark net of lines.",
+    "steps": [
+      {
+        "title": "Scout the field",
+        "detail": "Walk the field in a W pattern and check leaves on 20 or more plants to see how far it has spread.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Rotate crops",
+        "detail": "Do not plant the same crop in the field next year. Most leaf diseases survive on old crop residue.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Manage residue",
+        "detail": "Bury or break down infected crop residue after harvest so the disease has less to overwinter on.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Choose resistant varieties",
+        "detail": "Next season, pick a variety rated resistant to this disease for your region.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      }
+    ]
+  },
+  "barley_scald": {
+    "summary": "A fungal disease with pale, grey-green blotches that dry out with a dark brown edge.",
+    "steps": [
+      {
+        "title": "Scout the field",
+        "detail": "Walk the field in a W pattern and check leaves on 20 or more plants to see how far it has spread.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Rotate crops",
+        "detail": "Do not plant the same crop in the field next year. Most leaf diseases survive on old crop residue.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Manage residue",
+        "detail": "Bury or break down infected crop residue after harvest so the disease has less to overwinter on.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Choose resistant varieties",
+        "detail": "Next season, pick a variety rated resistant to this disease for your region.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      }
+    ]
+  },
+  "soybean_healthy": {
+    "summary": "No disease signs found on this leaf. Keep scouting regularly.",
+    "steps": [
+      {
+        "title": "Scout the field",
+        "detail": "Walk the field in a W pattern and check leaves on 20 or more plants to see how far it has spread.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Check again in a week",
+        "detail": "Take a new photo in about 7 days to see whether the problem is spreading.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      }
+    ]
+  },
+  "soybean_bacterial_blight": {
+    "summary": "A bacterial disease: small angular spots with yellow halos, often after cool, rainy weather.",
+    "steps": [
+      {
+        "title": "Scout the field",
+        "detail": "Walk the field in a W pattern and check leaves on 20 or more plants to see how far it has spread.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Rotate crops",
+        "detail": "Do not plant the same crop in the field next year. Most leaf diseases survive on old crop residue.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Manage residue",
+        "detail": "Bury or break down infected crop residue after harvest so the disease has less to overwinter on.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Stay out when wet",
+        "detail": "Avoid working in the field while leaves are wet; it spreads the bacteria.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      }
+    ]
+  },
+  "soybean_cercospora_leaf_blight": {
+    "summary": "A fungal disease that gives upper leaves a purple-bronze, leathery look late in the season.",
+    "steps": [
+      {
+        "title": "Scout the field",
+        "detail": "Walk the field in a W pattern and check leaves on 20 or more plants to see how far it has spread.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Rotate crops",
+        "detail": "Do not plant the same crop in the field next year. Most leaf diseases survive on old crop residue.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Manage residue",
+        "detail": "Bury or break down infected crop residue after harvest so the disease has less to overwinter on.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Talk to an agronomist",
+        "detail": "Field crop decisions (resistant varieties, timing) depend on your area and crop stage. Ask a local crop advisor or OMAFRA's Agricultural Information Contact Centre.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      }
+    ]
+  },
+  "soybean_downy_mildew": {
+    "summary": "A water mould: pale yellow spots on top of the leaf with grey fuzz underneath.",
+    "steps": [
+      {
+        "title": "Scout the field",
+        "detail": "Walk the field in a W pattern and check leaves on 20 or more plants to see how far it has spread.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Rotate crops",
+        "detail": "Do not plant the same crop in the field next year. Most leaf diseases survive on old crop residue.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Choose resistant varieties",
+        "detail": "Next season, pick a variety rated resistant to this disease for your region.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      }
+    ]
+  },
+  "soybean_frogeye_leaf_spot": {
+    "summary": "A fungal disease with round grey spots that have a dark red-brown border.",
+    "steps": [
+      {
+        "title": "Scout the field",
+        "detail": "Walk the field in a W pattern and check leaves on 20 or more plants to see how far it has spread.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Rotate crops",
+        "detail": "Do not plant the same crop in the field next year. Most leaf diseases survive on old crop residue.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Manage residue",
+        "detail": "Bury or break down infected crop residue after harvest so the disease has less to overwinter on.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Choose resistant varieties",
+        "detail": "Next season, pick a variety rated resistant to this disease for your region.",
+        "kind": "practice",
+        "source": "General field crop practice. Draft: check against OMAFRA field crop guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      }
+    ]
+  },
+  "symptom_healthy": {
+    "summary": "No disease or pest signs found. Keep up your normal care.",
+    "steps": [
+      {
+        "title": "Check again in a week",
+        "detail": "Take a new photo in about 7 days to catch any change early.",
+        "kind": "practice",
+        "source": "General plant care practice. Draft: check against OMAFRA guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      }
+    ]
+  },
+  "symptom_leaf_spot": {
+    "summary": "Spots on the leaves, usually from a fungus or bacteria.",
+    "steps": [
+      {
+        "title": "Remove affected leaves",
+        "detail": "Cut off the worst leaves and put them in the garbage, not the compost.",
+        "kind": "practice",
+        "source": "General plant care practice. Draft: check against OMAFRA guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Keep leaves dry",
+        "detail": "Water the soil, not the leaves, and give the plant room so air can move around it.",
+        "kind": "practice",
+        "source": "General plant care practice. Draft: check against OMAFRA guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Get a closer look",
+        "detail": "This is a general symptom, not a named disease. Take a sharp close-up, or ask a garden centre or local expert.",
+        "kind": "practice",
+        "source": "General plant care practice. Draft: check against OMAFRA guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      }
+    ]
+  },
+  "symptom_rust": {
+    "summary": "Orange, yellow or brown pustules, typical of rust fungi.",
+    "steps": [
+      {
+        "title": "Remove affected leaves",
+        "detail": "Cut off the worst leaves and put them in the garbage, not the compost.",
+        "kind": "practice",
+        "source": "General plant care practice. Draft: check against OMAFRA guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Keep leaves dry",
+        "detail": "Water the soil, not the leaves, and give the plant room so air can move around it.",
+        "kind": "practice",
+        "source": "General plant care practice. Draft: check against OMAFRA guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Get a closer look",
+        "detail": "This is a general symptom, not a named disease. Take a sharp close-up, or ask a garden centre or local expert.",
+        "kind": "practice",
+        "source": "General plant care practice. Draft: check against OMAFRA guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      }
+    ]
+  },
+  "symptom_mildew": {
+    "summary": "A white or grey coating, typical of powdery or downy mildew.",
+    "steps": [
+      {
+        "title": "Remove affected leaves",
+        "detail": "Cut off the worst leaves and put them in the garbage, not the compost.",
+        "kind": "practice",
+        "source": "General plant care practice. Draft: check against OMAFRA guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Improve air flow",
+        "detail": "Space plants out and avoid crowding; mildew likes still, humid air.",
+        "kind": "practice",
+        "source": "General plant care practice. Draft: check against OMAFRA guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Get a closer look",
+        "detail": "This is a general symptom, not a named disease. Take a sharp close-up, or ask a garden centre or local expert.",
+        "kind": "practice",
+        "source": "General plant care practice. Draft: check against OMAFRA guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      }
+    ]
+  },
+  "symptom_blight": {
+    "summary": "Large dead or dying patches on the leaves.",
+    "steps": [
+      {
+        "title": "Remove affected leaves",
+        "detail": "Cut off the worst leaves and put them in the garbage, not the compost.",
+        "kind": "practice",
+        "source": "General plant care practice. Draft: check against OMAFRA guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Keep leaves dry",
+        "detail": "Water the soil, not the leaves, and give the plant room so air can move around it.",
+        "kind": "practice",
+        "source": "General plant care practice. Draft: check against OMAFRA guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Get a closer look",
+        "detail": "This is a general symptom, not a named disease. Take a sharp close-up, or ask a garden centre or local expert.",
+        "kind": "practice",
+        "source": "General plant care practice. Draft: check against OMAFRA guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      }
+    ]
+  },
+  "symptom_virus": {
+    "summary": "Mottled, streaked or curled leaves, which can be caused by a virus.",
+    "steps": [
+      {
+        "title": "Keep it apart",
+        "detail": "Move a sick house plant away from your other plants until it recovers.",
+        "kind": "practice",
+        "source": "General plant care practice. Draft: check against OMAFRA guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Control insects",
+        "detail": "Many plant viruses are spread by aphids, whiteflies or thrips. Check the undersides of leaves.",
+        "kind": "practice",
+        "source": "General plant care practice. Draft: check against OMAFRA guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Get a closer look",
+        "detail": "This is a general symptom, not a named disease. Take a sharp close-up, or ask a garden centre or local expert.",
+        "kind": "practice",
+        "source": "General plant care practice. Draft: check against OMAFRA guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      }
+    ]
+  },
+  "symptom_pest_damage": {
+    "summary": "Damage that looks like insects or mites feeding.",
+    "steps": [
+      {
+        "title": "Look underneath",
+        "detail": "Check the undersides of leaves and the stems for insects, webbing or sticky residue.",
+        "kind": "practice",
+        "source": "General plant care practice. Draft: check against OMAFRA guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Keep it apart",
+        "detail": "Move a sick house plant away from your other plants until it recovers.",
+        "kind": "practice",
+        "source": "General plant care practice. Draft: check against OMAFRA guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Wash them off",
+        "detail": "Rinse the leaves with a strong spray of water, or wipe them with a damp cloth.",
+        "kind": "practice",
+        "source": "General plant care practice. Draft: check against OMAFRA guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      }
+    ]
+  },
+  "symptom_yellowing": {
+    "summary": "Yellowing leaves. Common causes are too much or too little water, low light or missing nutrients.",
+    "steps": [
+      {
+        "title": "Check the soil",
+        "detail": "Feel the soil 2 to 3 cm down. Wet and smelly means too much water; bone dry means too little.",
+        "kind": "practice",
+        "source": "General plant care practice. Draft: check against OMAFRA guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Check the light",
+        "detail": "Most house plants yellow in low light or after a sudden move.",
+        "kind": "practice",
+        "source": "General plant care practice. Draft: check against OMAFRA guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Get a closer look",
+        "detail": "This is a general symptom, not a named disease. Take a sharp close-up, or ask a garden centre or local expert.",
+        "kind": "practice",
+        "source": "General plant care practice. Draft: check against OMAFRA guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      }
+    ]
+  },
+  "symptom_wilting_browning": {
+    "summary": "Wilting, drooping or brown, dry edges. Often a watering problem, root rot or too much sun.",
+    "steps": [
+      {
+        "title": "Check the roots",
+        "detail": "Slide the plant out of its pot. Brown, mushy roots mean root rot: trim them and repot in fresh, dry mix.",
+        "kind": "practice",
+        "source": "General plant care practice. Draft: check against OMAFRA guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Adjust watering",
+        "detail": "Water only when the top of the soil is dry, and make sure the pot drains.",
+        "kind": "practice",
+        "source": "General plant care practice. Draft: check against OMAFRA guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      },
+      {
+        "title": "Get a closer look",
+        "detail": "This is a general symptom, not a named disease. Take a sharp close-up, or ask a garden centre or local expert.",
+        "kind": "practice",
+        "source": "General plant care practice. Draft: check against OMAFRA guidance before release.",
+        "legal_check": true,
+        "suitability_check": false
+      }
+    ]
   }
 }

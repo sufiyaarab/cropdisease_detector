@@ -1,0 +1,230 @@
+{
+  "_help": [
+    "Datasets that come as folders (or zips) of images, one folder per class. Used by ml/src/prepare_folder_datasets.py.",
+    "tag: short name, letters and digits only. It becomes the file name prefix (= the 'source' in metrics.json).",
+    "field: false for photos on a plain background (white paper, lab). They count like PlantVillage, not as field photos.",
+    "fetch: how to get it. zenodo (record id), mendeley (dataset id + version), kaggle (owner/slug) or manual (url to open).",
+    "files: only download files whose name matches one of these patterns (zips you don't need are skipped).",
+    "class_map: class folder (or zip) name -> our data folder (see ml/src/labels.py). Names are compared lower-case with",
+    "  only letters and digits kept ('Strip Rust' == 'striprust'). match: 'exact' (default) or 'contains'.",
+    "default: data folder for images whose class isn't in class_map (null = skip them).",
+    "include / exclude: keep only image paths containing one of include, drop paths containing one of exclude.",
+    "max_per_class: cap per data folder (photos are picked the same way every run).",
+    "Run with --list first: it prints each dataset's class folders and where they would go. Then fix class_map."
+  ],
+  "datasets": [
+    {
+      "name": "JIC wheat disease images, small public subset (Long et al. 2023, Plant Pathology). Field + glasshouse, UK.",
+      "note": "The full set (19,172 photos) is available on request from James Brown at the John Innes Centre (see the paper). Worth an email.",
+      "tag": "jicwheat",
+      "enabled": true,
+      "field": true,
+      "fetch": {
+        "type": "zenodo",
+        "record": "7573133",
+        "files": [
+          "*.zip"
+        ]
+      },
+      "class_map": {
+        "healthy": "wheat_healthy",
+        "yellowrust": "wheat_stripe_rust",
+        "striperust": "wheat_stripe_rust",
+        "brownrust": "wheat_leaf_rust",
+        "leafrust": "wheat_leaf_rust",
+        "septoria": "wheat_septoria",
+        "mildew": "wheat_powdery_mildew",
+        "powderymildew": "wheat_powdery_mildew"
+      },
+      "match": "contains",
+      "max_per_class": 1500
+    },
+    {
+      "name": "Wheat Leaf Dataset (Getachew 2021, Mendeley). Healthy, stripe rust, septoria. Field, Ethiopia.",
+      "tag": "etwheat",
+      "enabled": true,
+      "field": true,
+      "fetch": {
+        "type": "mendeley",
+        "id": "wgd66f8n6h",
+        "version": 1,
+        "files": [
+          "*.zip",
+          "*.rar"
+        ]
+      },
+      "class_map": {
+        "healthy": "wheat_healthy",
+        "healthywheatleaf": "wheat_healthy",
+        "striprust": "wheat_stripe_rust",
+        "striperust": "wheat_stripe_rust",
+        "septoria": "wheat_septoria",
+        "septoriadisease": "wheat_septoria"
+      },
+      "match": "contains",
+      "max_per_class": 1500
+    },
+    {
+      "name": "Net blotch, leaf scald and healthy malting barley leaves (Fantu 2022, Mendeley). White paper background.",
+      "tag": "barleyet",
+      "enabled": true,
+      "field": false,
+      "fetch": {
+        "type": "mendeley",
+        "id": "8nzpnwkncp",
+        "version": 1,
+        "files": [
+          "*.zip",
+          "*.rar"
+        ]
+      },
+      "class_map": {
+        "healthy": "barley_healthy",
+        "netblotch": "barley_net_blotch",
+        "netbloch": "barley_net_blotch",
+        "scald": "barley_scald",
+        "leafscald": "barley_scald"
+      },
+      "match": "contains",
+      "max_per_class": 1500
+    },
+    {
+      "name": "Multi-class soybean leaf disease dataset (Thorwat et al. 2026, Mendeley). Field, 5 classes.",
+      "tag": "soymend",
+      "enabled": true,
+      "field": true,
+      "fetch": {
+        "type": "mendeley",
+        "id": "6fhphxg297",
+        "version": 2,
+        "files": [
+          "*.zip",
+          "*.rar"
+        ]
+      },
+      "class_map": {
+        "healthy": "soybean_healthy",
+        "bacterialblight": "soybean_bacterial_blight",
+        "cercospora": "soybean_cercospora_leaf_blight",
+        "suddendeath": "soybean__yellowing",
+        "sds": "soybean__yellowing",
+        "rust": "soybean__rust"
+      },
+      "match": "contains",
+      "max_per_class": 1500
+    },
+    {
+      "name": "ASDID: Auburn soybean disease image dataset (Zenodo 7304859). Field + detached leaves, ~10k photos, 43 GB in total.",
+      "note": "Big download. The files list keeps the classes we use (about 25 GB). Disabled by default: turn on once the rest works.",
+      "tag": "asdid",
+      "enabled": false,
+      "field": true,
+      "fetch": {
+        "type": "zenodo",
+        "record": "7304859",
+        "files": [
+          "bacterial_blight.zip",
+          "cercospora_leaf_blight.zip",
+          "downey_mildew.zip",
+          "frogeye.zip",
+          "healthy.zip",
+          "potassium_deficiency.zip"
+        ]
+      },
+      "class_map": {
+        "healthy": "soybean_healthy",
+        "bacterialblight": "soybean_bacterial_blight",
+        "cercosporaleafblight": "soybean_cercospora_leaf_blight",
+        "downeymildew": "soybean_downy_mildew",
+        "downymildew": "soybean_downy_mildew",
+        "frogeye": "soybean_frogeye_leaf_spot",
+        "potassiumdeficiency": "soybean__yellowing"
+      },
+      "exclude": [
+        "unused"
+      ],
+      "max_per_class": 1200
+    },
+    {
+      "name": "CD&S corn disease dataset (Ahmad et al. 2021, Purdue). Field photos: northern leaf blight, gray leaf spot, northern leaf spot.",
+      "note": "No direct download link we could confirm. Get it from the authors (arXiv 2110.12084), put the folder or zip in <raw>/cds/, then enable. Use only the raw field images, not the augmented ones.",
+      "tag": "cds",
+      "enabled": false,
+      "field": true,
+      "fetch": {
+        "type": "manual",
+        "url": "https://arxiv.org/abs/2110.12084"
+      },
+      "class_map": {
+        "nlb": "corn_northern_leaf_blight",
+        "northernleafblight": "corn_northern_leaf_blight",
+        "gls": "corn_gray_leaf_spot",
+        "grayleafspot": "corn_gray_leaf_spot",
+        "nls": "corn__leaf_spot",
+        "northernleafspot": "corn__leaf_spot"
+      },
+      "exclude": [
+        "augment",
+        "background"
+      ],
+      "max_per_class": 1500
+    },
+    {
+      "name": "Indoor plant disease images (Opu, Islam et al. 2026, Mendeley 7wbstnfpjy). Snake plant, money plant (pothos), spider plant. Raw photos only.",
+      "note": "'Money Plant' here is pothos (Epipremnum aureum), NOT the money tree (Pachira), so it goes to other_plant.",
+      "tag": "indoorpd",
+      "enabled": true,
+      "field": true,
+      "fetch": {
+        "type": "mendeley",
+        "id": "7wbstnfpjy",
+        "version": 2,
+        "files": [
+          "01_raw*"
+        ]
+      },
+      "class_map": {
+        "snakeplantanthracnose": "snake_plant__leaf_spot",
+        "snakeplanthealthy": "snake_plant__healthy",
+        "snakeplantleafwithering": "snake_plant__wilting_browning",
+        "moneyplantbacterialwiltdisease": "other_plant__wilting_browning",
+        "moneyplanthealthy": "other_plant__healthy",
+        "moneyplantmanganesetoxicity": "other_plant__yellowing",
+        "spiderplantfungalleafspot": "other_plant__leaf_spot",
+        "spiderplanthealthy": "other_plant__healthy",
+        "spiderplantleaftipnecrosis": "other_plant__wilting_browning"
+      },
+      "match": "contains"
+    },
+    {
+      "name": "House Plant Species (Kaggle, 47 species, ~14,800 Bing photos, non-commercial licence). Plant ID only.",
+      "note": "Check the slug on kaggle.com before the first run. Photos show whole plants; health is unknown, so they only teach the plant head.",
+      "tag": "hps",
+      "enabled": true,
+      "field": true,
+      "fetch": {
+        "type": "kaggle",
+        "slug": "kacpergregorowicz/house-plant-species"
+      },
+      "class_map": {
+        "moneytree": "money_tree",
+        "pachira": "money_tree",
+        "snakeplant": "snake_plant",
+        "sansevi": "snake_plant",
+        "rattlesnake": "rattlesnake_plant",
+        "calathealancifolia": "rattlesnake_plant",
+        "aloe": "succulent",
+        "jadeplant": "succulent",
+        "crassula": "succulent",
+        "echeveria": "succulent",
+        "haworthia": "succulent",
+        "kalanchoe": "succulent",
+        "succulent": "succulent",
+        "cactus": "succulent"
+      },
+      "match": "contains",
+      "default": "other_plant",
+      "max_per_class": 800
+    }
+  ]
+}

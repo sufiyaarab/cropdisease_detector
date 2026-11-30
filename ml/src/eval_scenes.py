@@ -30,8 +30,11 @@ from app.pipeline.tflite_model import TFLiteClassifier
 
 
 def crop_of(labels):
-    crops = {lab.split("_", 1)[0] for lab in labels if lab != "other_plant"}
-    return crops.pop() if len(crops) == 1 else None
+    """The one crop in a photo's leaf labels (tomato_late_blight, tomato__virus, ...); None if mixed or other_plant."""
+    plants = {lab.split("__", 1)[0] if "__" in lab else lab.split("_", 1)[0] for lab in labels}
+    plants.discard("other_plant")
+    plants.discard("other")
+    return plants.pop() if len(plants) == 1 and not any(lab.startswith("other_plant") for lab in labels) else None
 
 
 def score(rows):
