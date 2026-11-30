@@ -8,13 +8,14 @@
     "class_map: class folder (or zip) name -> our data folder (see ml/src/labels.py). Names are compared lower-case with",
     "  only letters and digits kept ('Strip Rust' == 'striprust'). match: 'exact' (default) or 'contains'.",
     "default: data folder for images whose class isn't in class_map (null = skip them).",
+    "label_from: 'filename' when there are no class folders and the class is in the file name (BrownRust1018.png).",
     "include / exclude: keep only image paths containing one of include, drop paths containing one of exclude.",
     "max_per_class: cap per data folder (photos are picked the same way every run).",
     "Run with --list first: it prints each dataset's class folders and where they would go. Then fix class_map."
   ],
   "datasets": [
     {
-      "name": "JIC wheat disease images, small public subset (Long et al. 2023, Plant Pathology). Field + glasshouse, UK.",
+      "name": "JIC wheat disease images, small public subset (Long et al. 2023, Plant Pathology). Field + glasshouse, UK. One flat zip, class in the file name.",
       "note": "The full set (19,172 photos) is available on request from James Brown at the John Innes Centre (see the paper). Worth an email.",
       "tag": "jicwheat",
       "enabled": true,
@@ -37,7 +38,8 @@
         "powderymildew": "wheat_powdery_mildew"
       },
       "match": "contains",
-      "max_per_class": 1500
+      "max_per_class": 1500,
+      "label_from": "filename"
     },
     {
       "name": "Wheat Leaf Dataset (Getachew 2021, Mendeley). Healthy, stripe rust, septoria. Field, Ethiopia.",
@@ -111,7 +113,8 @@
         "rust": "soybean__rust"
       },
       "match": "contains",
-      "max_per_class": 1500
+      "max_per_class": 1500,
+      "note": "If the automatic download gets nothing: open https://data.mendeley.com/datasets/6fhphxg297/2, 'Download All', put the zip in <raw>/soymend/."
     },
     {
       "name": "ASDID: Auburn soybean disease image dataset (Zenodo 7304859). Field + detached leaves, ~10k photos, 43 GB in total.",

@@ -9,6 +9,8 @@ data/<folder>/<tag>_<id>.jpg, so the tag shows up as its own source in metrics.j
     python ml/src/prepare_folder_datasets.py --raw raw --out data --only jicwheat barleyet
 
 Zips are read in place (not extracted), so a big dataset needs its download size on disk, not twice that.
+.rar files are unpacked once next to the .rar (needs unrar or 7z; Colab: apt-get install unrar).
+Datasets without class folders (the class is in the file name, e.g. BrownRust1018.png): "label_from": "filename".
 Kaggle downloads need KAGGLE_USERNAME / KAGGLE_KEY in the environment (the Colab notebook asks for them).
 A "manual" dataset: download it yourself and put the folder or zip in <raw>/<tag>/.
 """
@@ -18,6 +20,7 @@ import hashlib
 import io
 import json
 import re
+import shutil
 import subprocess
 import urllib.request
 import zipfile
@@ -72,9 +75,15 @@ def fetch(entry: dict, dest: Path) -> None:
     elif kind == "mendeley":
         files = _get_json(f"https://data.mendeley.com/public-api/datasets/{f['id']}/files"
                           f"?folder_id=root&version={f['version']}")
+        if not files:
+            print("    Mendeley listed no files. Use 'Download All' on the dataset page instead (see below).")
         for item in files:
-            if wanted(item["filename"], f.get("files")):
-                _download(item["content_details"]["download_url"], dest / item["filename"])
+            name = item.get("filename") or item.get("name", "?")
+            url = (item.get("content_details") or {}).get("download_url")
+            if url is None:  # a folder on Mendeley: the API can't list inside it
+                print(f"    {name} is a folder on Mendeley; use 'Download All' on the dataset page instead")
+            elif wanted(name, f.get("files")):
+                _download(url, dest / name)
     elif kind == "kaggle":
         if not any(dest.iterdir()):
             subprocess.run(["kaggle", "datasets", "download", "-d", f["slug"], "-p", str(dest)], check=True)
@@ -102,15 +111,18 @@ def images(root: Path):
                 if not info.is_dir() and Path(info.filename).suffix.lower() in IMG_EXT:
                     parts = (p.stem, *Path(info.filename).parts)
                     yield parts, (lambda z=z, info=info: z.read(info))
-        elif p.suffix.lower() == ".rar":
-            print(f"    WARNING: {p.name} is a .rar; unpack it into {root} first (Colab: !unrar x file.rar dir/)")
+        elif p.suffix.lower() == ".rar" and not (p.parent / f".{p.stem}.unpacked").exists():
+            print(f"    WARNING: {p.name} is not unpacked (install unrar: !apt-get -qq install unrar), skipped")
 
 
 def class_of(parts, entry):
     """Our data folder for an image path, from the deepest folder whose name matches class_map."""
     cmap = {norm(k): v for k, v in entry["class_map"].items()}
     contains = entry.get("match") == "contains"
-    for comp in reversed(parts[:-1]):
+    comps = list(reversed(parts[:-1]))
+    if entry.get("label_from") == "filename":  # BrownRust1018.png -> "brownrust" is checked first
+        comps.insert(0, re.sub(r"[0-9]+", "", Path(parts[-1]).stem))
+    for comp in comps:
         n = norm(comp)
         if not contains:
             if n in cmap:
@@ -127,6 +139,28 @@ def keep(parts, entry) -> bool:
     if entry.get("include") and not any(s.lower() in path for s in entry["include"]):
         return False
     return not any(s.lower() in path for s in entry.get("exclude", []))
+
+
+def unpack_rars(root: Path) -> None:
+    """Unpack every .rar under root once, into a folder next to it (a hidden marker file remembers it's done)."""
+    for rar in sorted(root.rglob("*.rar")):
+        marker = rar.parent / f".{rar.stem}.unpacked"
+        if marker.exists():
+            continue
+        out = rar.parent / rar.stem
+        out.mkdir(exist_ok=True)
+        if shutil.which("unrar"):
+            cmd = ["unrar", "x", "-o+", "-inul", str(rar), str(out) + "/"]
+        elif shutil.which("7z"):
+            cmd = ["7z", "x", "-y", "-bd", f"-o{out}", str(rar)]
+        else:
+            print(f"    {rar.name}: no unrar or 7z here (Colab: !apt-get -qq install unrar), skipped")
+            continue
+        print(f"    unpacking {rar.name} ...", flush=True)
+        if subprocess.run(cmd, stdout=subprocess.DEVNULL).returncode == 0:
+            marker.touch()
+        else:
+            print(f"    WARNING: unpacking {rar.name} failed (incomplete download?)")
 
 
 def plan(entry: dict, root: Path):
@@ -187,6 +221,7 @@ def main():
         if not root.exists() or not any(root.iterdir()):
             print(f"    nothing in {root}/, skipped")
             continue
+        unpack_rars(root)
         by_label, seen = plan(e, root)
         if args.list:
             for comp, label in sorted(seen.items()):
