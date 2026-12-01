@@ -58,7 +58,7 @@ export function LoginPage() {
   return (
     <div className="narrow">
       <h1>{mode === "login" ? "Log in" : "Create your account"}</h1>
-      <p className="muted">Check your tomato, apple and corn plants for disease.</p>
+      <p className="muted">Check your crops and house plants for disease.</p>
       <form onSubmit={submit} noValidate className="card form">
         {serverError && <Notice kind="error">{serverError}</Notice>}
         <label htmlFor="email">Email</label>

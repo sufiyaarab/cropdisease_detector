@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import { CategoryBadge, formatDate, LoadState } from "../components/ui";
 import { useLoad } from "../lib/useLoad";
+import { cropLabel } from "../lib/crops";
 
 export function PlantsPage() {
   const { data: plants, ...state } = useLoad(() => api.listPlants(), []);
@@ -21,7 +22,7 @@ export function PlantsPage() {
         {plants?.map((plant) => (
           <Link key={plant.id} to={`/plants/${plant.id}`} className="card tile">
             <strong>{plant.name}</strong>
-            <span className="capitalize">{plant.crop} · {plant.scan_count} {plant.scan_count === 1 ? "photo check" : "photo checks"}</span>
+            <span>{cropLabel(plant.crop)} · {plant.scan_count} {plant.scan_count === 1 ? "photo check" : "photo checks"}</span>
             {plant.latest
               ? <span>{plant.latest.display_name} <CategoryBadge category={plant.latest.category} /></span>
               : <span className="muted">No clear diagnosis yet</span>}
