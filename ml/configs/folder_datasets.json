@@ -125,14 +125,8 @@
       "fetch": {
         "type": "zenodo",
         "record": "7304859",
-        "files": [
-          "bacterial_blight.zip",
-          "cercospora_leaf_blight.zip",
-          "downey_mildew.zip",
-          "frogeye.zip",
-          "healthy.zip",
-          "potassium_deficiency.zip"
-        ]
+        "files": ["downey_mildew.zip", 
+                  "frogeye.zip"]
       },
       "class_map": {
         "healthy": "soybean_healthy",

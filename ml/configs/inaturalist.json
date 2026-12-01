@@ -15,8 +15,8 @@
     {"taxon": "Echeveria", "folder": "succulent", "max": 200},
     {"taxon": "Aloe vera", "folder": "succulent", "max": 200},
     {"taxon": "Haworthiopsis attenuata", "folder": "succulent", "max": 150},
-    {"taxon": "Triticum aestivum", "folder": "wheat", "max": 300},
-    {"taxon": "Hordeum vulgare", "folder": "barley", "max": 300},
+    {"taxon": "Triticum aestivum", "folder": "wheat", "max": 800},
+    {"taxon": "Hordeum vulgare", "folder": "barley", "max": 800},
     {"taxon": "Glycine max", "folder": "soybean", "max": 300}
   ]
 }
