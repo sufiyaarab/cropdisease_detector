@@ -1,4 +1,3 @@
-"""Disease detection flow: Scan plant -> Validate photo and crop -> AI analysis -> Results -> Care plan."""
 import uuid
 from datetime import datetime, timezone
 from typing import get_args
@@ -6,8 +5,9 @@ from typing import get_args
 from fastapi import APIRouter, Depends, File, Form, UploadFile
 from fastapi.responses import Response
 
+from app.api.outbreaks import postal_prefix
 from app.config import settings
-from app.deps import current_user, get_model, get_store
+from app.deps import current_user, get_model, get_store, registered_user
 from app.errors import AppError
 from app.pipeline.classes import classes_for
 from app.pipeline.diagnose import diagnose
@@ -15,7 +15,7 @@ from app.pipeline.explain import occlusion_map
 from app.pipeline.model import Classifier
 from app.pipeline.severity import estimate, level_for
 from app.pipeline.validate import check_photo, to_stored_jpeg
-from app.schemas import Attention, Crop, PhotoIssue, ScanResult, Severity, SpotBox
+from app.schemas import Attention, Crop, PhotoIssue, ScanResult, Severity, ShareRequest, SpotBox
 from app.store import Store
 from app.treatment.engine import build_care_plan
 from app.treatment.visuals import get_visuals
@@ -125,3 +125,22 @@ def get_photo(
     if scan is None or not 0 <= index < len(scan["photos"]):
         raise AppError(404, "photo_not_found", "We could not find that photo.")
     return Response(scan["photos"][index], media_type="image/jpeg", headers={"Cache-Control": "private, max-age=3600"})
+
+
+@router.post("/{scan_id}/share", response_model=ScanResult)
+def share_scan(
+    scan_id: str, body: ShareRequest, user: dict = Depends(registered_user), store: Store = Depends(get_store)
+) -> ScanResult:
+    """Opt-in: adds this diagnosis to local outbreak alerts. Only the first 3 postal code characters are kept."""
+    scan = store.get_scan(user["id"], scan_id)
+    if scan is None:
+        raise AppError(404, "scan_not_found", "We could not find that scan.")
+    result: ScanResult = scan["result"]
+    if result.status != "diagnosed" or result.top is None or result.top.category == "healthy":
+        raise AppError(422, "nothing_to_share", "Only a confident disease or pest result can be shared.")
+    if result.shared_postal_prefix is not None:
+        raise AppError(409, "already_shared", "You already shared this result.")
+    prefix = postal_prefix(body.postal_code)
+    store.add_report(user["id"], result.id, result.crop, result.top.label, prefix)
+    result.shared_postal_prefix = prefix
+    return result

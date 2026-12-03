@@ -1,12 +1,15 @@
 // Disease detection flow, steps 4 and 5: Results (diagnosis + confidence) -> Care plan -> Save plant.
+// Also: share the result with local outbreak alerts (opt-in, signed-in accounts only).
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { api, ApiError } from "../api/client";
 import type { ScanResult } from "../api/types";
+import { useAuth } from "../auth/AuthContext";
 import { ExamplesCard, SeverityCard, SpotPhoto, StageStrip } from "../components/DiseaseVisuals";
 import { CarePlanCard, CategoryBadge, ConfidenceBar, LoadState, Notice, ScanPhoto, Stepper } from "../components/ui";
 import { useLoad } from "../lib/useLoad";
-import { validatePlantName } from "../lib/validation";
+import { loadPostalCode, storePostalCode } from "../lib/postal";
+import { parsePostalCode, validatePlantName } from "../lib/validation";
 
 function SavePlant({ scan }: { scan: ScanResult }) {
   const navigate = useNavigate();
@@ -42,7 +45,84 @@ function SavePlant({ scan }: { scan: ScanResult }) {
   );
 }
 
+/** Guests can see results but need an account to save. Signing up keeps this scan. */
+function GuestSave() {
+  const location = useLocation();
+  return (
+    <section className="card">
+      <h2>Want to keep this plant?</h2>
+      <p className="muted">
+        Create a free account to save this result and add new photos later to see how the plant is doing.
+        This scan comes with you.
+      </p>
+      <div className="row">
+        <Link className="btn btn-primary" to="/login" state={{ from: location.pathname, mode: "signup" }}>Create account</Link>
+        <Link className="btn btn-secondary" to="/login" state={{ from: location.pathname }}>Log in</Link>
+      </div>
+    </section>
+  );
+}
+
+/** Opt-in: add this result to local outbreak alerts. Only the first 3 postal code characters are shared. */
+function ShareCard({ scan }: { scan: ScanResult }) {
+  const { isGuest } = useAuth();
+  const location = useLocation();
+  const [postal, setPostal] = useState(loadPostalCode);
+  const [shared, setShared] = useState(scan.shared_postal_prefix);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  if (shared) {
+    return (
+      <Notice kind="success">
+        <p>Shared anonymously for the {shared} area. Thank you, this helps gardeners near you.</p>
+        <Link to="/outbreaks">See local outbreaks</Link>
+      </Notice>
+    );
+  }
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    const parsed = parsePostalCode(postal);
+    if (!parsed.ok) return setError(parsed.message);
+    setBusy(true);
+    setError(null);
+    try {
+      const updated = await api.shareScan(scan.id, parsed.prefix);
+      storePostalCode(parsed.prefix);
+      setShared(updated.shared_postal_prefix);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Could not share. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="card">
+      <h2>Warn gardeners near you</h2>
+      <p className="muted">
+        Share this result with local outbreak alerts. We only share the problem, the date and the first 3
+        characters of your postal code. Never your address, name or photo.
+      </p>
+      {isGuest ? (
+        <Link className="btn btn-secondary" to="/login" state={{ from: location.pathname }}>Log in to share</Link>
+      ) : (
+        <form className="form" onSubmit={submit} noValidate>
+          <label htmlFor="share-postal">Your postal code</label>
+          <input id="share-postal" value={postal} maxLength={7} autoComplete="postal-code" autoCapitalize="characters"
+            placeholder="L1H 7K4" onChange={(e) => { setPostal(e.target.value); setError(null); }}
+            aria-invalid={!!error} aria-describedby="share-postal-error" />
+          <p id="share-postal-error" className="field-error">{error ?? ""}</p>
+          <button className="btn btn-secondary" disabled={busy}>{busy ? "Sharing…" : "Share anonymously"}</button>
+        </form>
+      )}
+    </section>
+  );
+}
+
 export function ResultPage() {
+  const { isGuest } = useAuth();
   const { id = "" } = useParams();
   const { data: scan, ...state } = useLoad(() => api.getScan(id), [id]);
   if (!scan) return <LoadState {...state} />;
@@ -97,7 +177,8 @@ export function ResultPage() {
 
       {scan.plant_id
         ? <Link className="btn btn-secondary" to={`/plants/${scan.plant_id}`}>Go to this plant's page</Link>
-        : <SavePlant scan={scan} />}
+        : isGuest ? <GuestSave /> : <SavePlant scan={scan} />}
+      {scan.status === "diagnosed" && scan.top && scan.top.category !== "healthy" && <ShareCard scan={scan} />}
       {scan.status === "diagnosed" && <Link className="link-btn center" to={retakeLink}>Scan again</Link>}
       <p className="muted small center">This is an AI estimate, not a professional diagnosis.</p>
     </>

@@ -4,3 +4,6 @@ python-multipart>=0.0.9
 pillow>=10.4
 numpy>=2.0
 ai-edge-litert>=2.0
+google-auth>=2.30
+requests>=2.31
+python-dotenv>=1.0

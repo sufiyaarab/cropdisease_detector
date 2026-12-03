@@ -1,7 +1,6 @@
-"""My Plants flow: saved plants -> plant page (photo history and results) -> add new photo / updated care plan."""
 from fastapi import APIRouter, Depends
 
-from app.deps import current_user, get_store
+from app.deps import get_store, registered_user
 from app.errors import AppError
 from app.schemas import PlantCreate, PlantDetail, PlantSummary
 from app.store import Store
@@ -24,7 +23,7 @@ def _summary(store: Store, plant: dict) -> dict:
 
 
 @router.post("", response_model=PlantSummary, status_code=201)
-def save_plant(body: PlantCreate, user: dict = Depends(current_user), store: Store = Depends(get_store)):
+def save_plant(body: PlantCreate, user: dict = Depends(registered_user), store: Store = Depends(get_store)):
     name = body.name.strip()
     if not name:
         raise AppError(422, "name_required", "Give your plant a name.")
@@ -40,12 +39,12 @@ def save_plant(body: PlantCreate, user: dict = Depends(current_user), store: Sto
 
 
 @router.get("", response_model=list[PlantSummary])
-def list_plants(user: dict = Depends(current_user), store: Store = Depends(get_store)):
+def list_plants(user: dict = Depends(registered_user), store: Store = Depends(get_store)):
     return [_summary(store, p) for p in store.plants_for(user["id"])]
 
 
 @router.get("/{plant_id}", response_model=PlantDetail)
-def get_plant(plant_id: str, user: dict = Depends(current_user), store: Store = Depends(get_store)):
+def get_plant(plant_id: str, user: dict = Depends(registered_user), store: Store = Depends(get_store)):
     plant = store.get_plant(user["id"], plant_id)
     if plant is None:
         raise AppError(404, "plant_not_found", "We could not find that plant.")
@@ -56,7 +55,7 @@ def get_plant(plant_id: str, user: dict = Depends(current_user), store: Store = 
 
 
 @router.delete("/{plant_id}", status_code=204)
-def delete_plant(plant_id: str, user: dict = Depends(current_user), store: Store = Depends(get_store)) -> None:
+def delete_plant(plant_id: str, user: dict = Depends(registered_user), store: Store = Depends(get_store)) -> None:
     if store.get_plant(user["id"], plant_id) is None:
         raise AppError(404, "plant_not_found", "We could not find that plant.")
     store.delete_plant(plant_id)

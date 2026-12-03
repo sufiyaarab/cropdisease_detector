@@ -1,13 +1,13 @@
 """In-memory data store for local development.
 
 Everything is lost when the server restarts. The method names match the tables
-in db/migrations/001_init.sql, so a Supabase-backed class with the same
+in db/migrations/001_init.sql, so a database-backed class with the same
 methods can replace this one later without changing the API code.
 """
 import hashlib
 import secrets
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from app.schemas import ScanResult
 
@@ -28,32 +28,61 @@ DEMO_PASSWORD = "demo-password"
 
 class Store:
     def __init__(self) -> None:
-        self.users: dict[str, dict] = {}  # email -> user
-        self.tokens: dict[str, str] = {}  # token -> email
+        self.users: dict[str, dict] = {}  # key -> user. Key is the email, or "guest:<id>" for guests
+        self.tokens: dict[str, str] = {}  # token -> user key
         self.scans: dict[str, dict] = {}  # scan id -> {owner, result, photos}
         self.plants: dict[str, dict] = {}  # plant id -> plant
+        self.reports: list[dict] = []  # outbreak reports shared from scans
 
     def seed_demo_user(self) -> None:
         self.create_user(DEMO_EMAIL, DEMO_PASSWORD)
 
     # users ---------------------------------------------------------------
-    def create_user(self, email: str, password: str) -> dict | None:
+    def create_user(self, email: str, password: str | None) -> dict | None:
+        """password=None makes an account that can only sign in with Google."""
         if email in self.users:
             return None
         salt = secrets.token_bytes(16)
-        user = {"id": str(uuid.uuid4()), "email": email, "salt": salt, "hash": _hash(password, salt)}
+        user = {
+            "id": str(uuid.uuid4()),
+            "email": email,
+            "is_guest": False,
+            "salt": salt,
+            "hash": _hash(password, salt) if password is not None else None,
+            "google_sub": None,
+        }
         self.users[email] = user
+        return user
+
+    def create_guest(self) -> dict:
+        """A temporary user for people who try the app without an account. They can scan, not save plants."""
+        guest_id = str(uuid.uuid4())
+        user = {"id": guest_id, "email": "", "is_guest": True, "salt": b"", "hash": None, "google_sub": None}
+        self.users[f"guest:{guest_id}"] = user
         return user
 
     def check_password(self, email: str, password: str) -> dict | None:
         user = self.users.get(email)
-        if user and secrets.compare_digest(user["hash"], _hash(password, user["salt"])):
+        if user and user["hash"] is not None and secrets.compare_digest(user["hash"], _hash(password, user["salt"])):
             return user
         return None
 
-    def new_token(self, email: str) -> str:
+    def google_user(self, sub: str, email: str) -> dict:
+        """Finds or creates the account for a Google sign-in. Google has verified the email, so an
+        existing account with the same email is linked to this Google account."""
+        for user in self.users.values():
+            if user["google_sub"] == sub:
+                return user
+        user = self.users.get(email) or self.create_user(email, None)
+        user["google_sub"] = sub
+        return user
+
+    def _key(self, user: dict) -> str:
+        return f"guest:{user['id']}" if user["is_guest"] else user["email"]
+
+    def new_token(self, user: dict) -> str:
         token = secrets.token_urlsafe(32)
-        self.tokens[token] = email
+        self.tokens[token] = self._key(user)
         return token
 
     def user_for_token(self, token: str) -> dict | None:
@@ -61,6 +90,24 @@ class Store:
 
     def drop_token(self, token: str) -> None:
         self.tokens.pop(token, None)
+
+    def claim_guest(self, guest_token: str, owner_id: str) -> int:
+        """Moves a guest's scans and reports to a real account after they sign up or log in.
+        Returns how many scans moved. Unknown or non-guest tokens move nothing."""
+        guest = self.user_for_token(guest_token)
+        if guest is None or not guest["is_guest"]:
+            return 0
+        moved = 0
+        for scan in self.scans.values():
+            if scan["owner"] == guest["id"]:
+                scan["owner"] = owner_id
+                moved += 1
+        for report in self.reports:
+            if report["user_id"] == guest["id"]:
+                report["user_id"] = owner_id
+        self.drop_token(guest_token)
+        self.users.pop(self._key(guest), None)
+        return moved
 
     # scans ---------------------------------------------------------------
     def save_scan(self, owner_id: str, result: ScanResult, photos: list[bytes]) -> None:
@@ -93,3 +140,21 @@ class Store:
         for scan in self.scans.values():
             if scan["result"].plant_id == plant_id:
                 scan["result"].plant_id = None
+
+    # outbreak reports ----------------------------------------------------
+    def add_report(self, user_id: str, scan_id: str, crop: str, label: str, postal_prefix: str) -> dict:
+        """Only the label, crop, date and the first 3 characters of the postal code are kept. Never an address."""
+        report = {
+            "user_id": user_id,
+            "scan_id": scan_id,
+            "crop": crop,
+            "label": label,
+            "postal_prefix": postal_prefix,
+            "reported_on": _now().date(),
+        }
+        self.reports.append(report)
+        return report
+
+    def recent_reports(self, days: int, today: date | None = None) -> list[dict]:
+        since = (today or _now().date()) - timedelta(days=days)
+        return [r for r in self.reports if r["reported_on"] >= since]

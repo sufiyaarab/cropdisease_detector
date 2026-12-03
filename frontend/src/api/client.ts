@@ -79,8 +79,14 @@ function post<T>(path: string, body: unknown): Promise<T> {
 }
 
 export const api = {
-  signup: (email: string, password: string) => post<Session>("/auth/signup", { email, password }),
-  login: (email: string, password: string) => post<Session>("/auth/login", { email, password }),
+  // guestToken: the guest session being replaced, so its scans move to the account.
+  signup: (email: string, password: string, guestToken?: string) =>
+    post<Session>("/auth/signup", { email, password, guest_token: guestToken ?? null }),
+  login: (email: string, password: string, guestToken?: string) =>
+    post<Session>("/auth/login", { email, password, guest_token: guestToken ?? null }),
+  google: (credential: string, guestToken?: string) =>
+    post<Session>("/auth/google", { credential, guest_token: guestToken ?? null }),
+  guest: () => post<Session>("/auth/guest", {}),
   logout: () => json<void>("/auth/logout", { method: "POST" }),
 
   createScan(crop: Crop, photos: Blob[], plantId?: string): Promise<ScanResult> {
@@ -91,6 +97,8 @@ export const api = {
     return json<ScanResult>("/scans", { method: "POST", body: form });
   },
   getScan: (id: string) => json<ScanResult>(`/scans/${encodeURIComponent(id)}`),
+  shareScan: (id: string, postalCode: string) =>
+    post<ScanResult>(`/scans/${encodeURIComponent(id)}/share`, { postal_code: postalCode }),
   async getScanPhoto(scanId: string, index: number): Promise<Blob> {
     return (await request(`/scans/${encodeURIComponent(scanId)}/photos/${index}`)).blob();
   },

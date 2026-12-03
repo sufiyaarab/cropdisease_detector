@@ -87,6 +87,69 @@
         }
       }
     },
+    "/auth/google": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Google",
+        "operationId": "google_auth_google_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleCredential"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/guest": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Guest",
+        "description": "Starts a guest session so people can use the app straight away, without an account.",
+        "operationId": "guest_auth_guest_post",
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/logout": {
       "post": {
         "tags": [
@@ -294,6 +357,75 @@
             "description": "Successful Response",
             "content": {
               "image/jpeg": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/scans/{scan_id}/share": {
+      "post": {
+        "tags": [
+          "scans"
+        ],
+        "summary": "Share Scan",
+        "description": "Opt-in: adds this diagnosis to local outbreak alerts. Only the first 3 postal code characters are kept.",
+        "operationId": "share_scan_scans__scan_id__share_post",
+        "parameters": [
+          {
+            "name": "scan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Scan Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanResult"
+                }
+              }
             }
           },
           "422": {
@@ -542,6 +674,23 @@
               "type": "string",
               "maxLength": 10,
               "title": "Postal Code"
+            }
+          },
+          {
+            "name": "crop",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Crop"
             }
           },
           {
@@ -797,6 +946,18 @@
             "maxLength": 128,
             "minLength": 8,
             "title": "Password"
+          },
+          "guest_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guest Token"
           }
         },
         "type": "object",
@@ -844,6 +1005,33 @@
         ],
         "title": "DiseaseVisuals"
       },
+      "GoogleCredential": {
+        "properties": {
+          "credential": {
+            "type": "string",
+            "maxLength": 4096,
+            "title": "Credential"
+          },
+          "guest_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guest Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "credential"
+        ],
+        "title": "GoogleCredential",
+        "description": "The ID token from \"Sign in with Google\" (Google Identity Services)."
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -856,6 +1044,24 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "LatLng": {
+        "properties": {
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          },
+          "lng": {
+            "type": "number",
+            "title": "Lng"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "title": "LatLng"
       },
       "LeafLook": {
         "properties": {
@@ -923,6 +1129,15 @@
             "type": "string",
             "title": "Display Name"
           },
+          "category": {
+            "type": "string",
+            "enum": [
+              "disease",
+              "pest",
+              "healthy"
+            ],
+            "title": "Category"
+          },
           "postal_prefix": {
             "type": "string",
             "title": "Postal Prefix"
@@ -939,6 +1154,41 @@
           "note": {
             "type": "string",
             "title": "Note"
+          },
+          "area": {
+            "type": "string",
+            "enum": [
+              "yours",
+              "nearby"
+            ],
+            "title": "Area"
+          },
+          "is_sample": {
+            "type": "boolean",
+            "title": "Is Sample"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LatLng"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary",
+            "default": ""
+          },
+          "tips": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tips",
+            "default": []
           }
         },
         "type": "object",
@@ -947,10 +1197,13 @@
           "crop",
           "label",
           "display_name",
+          "category",
           "postal_prefix",
           "reported_on",
           "report_count",
-          "note"
+          "note",
+          "area",
+          "is_sample"
         ],
         "title": "OutbreakAlert"
       },
@@ -959,6 +1212,20 @@
           "postal_prefix": {
             "type": "string",
             "title": "Postal Prefix"
+          },
+          "center": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LatLng"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "window_days": {
+            "type": "integer",
+            "title": "Window Days"
           },
           "alerts": {
             "items": {
@@ -975,6 +1242,7 @@
         "type": "object",
         "required": [
           "postal_prefix",
+          "window_days",
           "alerts",
           "is_sample_data"
         ],
@@ -1327,6 +1595,17 @@
                 "type": "null"
               }
             ]
+          },
+          "shared_postal_prefix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shared Postal Prefix"
           }
         },
         "type": "object",
@@ -1352,6 +1631,11 @@
           "email": {
             "type": "string",
             "title": "Email"
+          },
+          "is_guest": {
+            "type": "boolean",
+            "title": "Is Guest",
+            "default": false
           }
         },
         "type": "object",
@@ -1405,6 +1689,20 @@
         ],
         "title": "Severity",
         "description": "Estimated share of the leaf with spots. A colour count for now, so always labelled an estimate."
+      },
+      "ShareRequest": {
+        "properties": {
+          "postal_code": {
+            "type": "string",
+            "maxLength": 10,
+            "title": "Postal Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "postal_code"
+        ],
+        "title": "ShareRequest"
       },
       "SpotBox": {
         "properties": {

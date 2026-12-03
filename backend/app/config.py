@@ -1,4 +1,6 @@
-"""Settings read from environment variables, with safe defaults for local work."""
+from dotenv import load_dotenv
+load_dotenv()  # reads backend/.env if it exists
+
 import os
 from dataclasses import dataclass, field
 
@@ -29,6 +31,16 @@ class Settings:
     model_dir: str = os.getenv("MODEL_DIR", "")
     # Local development only: creates a ready-made account at start-up. Set to false in production.
     seed_demo_user: bool = os.getenv("SEED_DEMO_USER", "true").lower() == "true"
+    # Sign in with Google: the OAuth client ID from Google Cloud (docs/google-sign-in.md). Empty = Google sign-in off.
+    google_client_id: str = os.getenv("GOOGLE_CLIENT_ID", "")
+
+    # Local outbreaks. An alert appears once this many different accounts have shared the same problem
+    # in the same postal area within the window, so one person can't create an alert or be singled out.
+    outbreak_window_days: int = _int("OUTBREAK_WINDOW_DAYS", 30)
+    outbreak_min_reporters: int = _int("OUTBREAK_MIN_REPORTERS", 2)
+    # Also show the sample alerts in backend/app/data/outbreaks.json (marked as samples). Set to false in production.
+    outbreak_sample_data: bool = os.getenv("OUTBREAK_SAMPLE_DATA", "true").lower() == "true"
+
     # "Where the model looked" heatmap on disease results: 49 extra model runs per scan.
     show_attention: bool = os.getenv("SHOW_ATTENTION", "true").lower() == "true"
 

@@ -14,7 +14,10 @@ export type ScanStatus = "diagnosed" | "not_sure" | "rejected";
 export interface Session {
   token: string;
   user_id: string;
+  /** Empty for guests. */
   email: string;
+  /** Guests can scan and check outbreaks, but need an account to save plants. */
+  is_guest: boolean;
 }
 
 export interface PhotoIssue {
@@ -100,6 +103,8 @@ export interface ScanResult {
   severity: Severity | null;
   visuals: DiseaseVisuals | null;
   attention: Attention | null;
+  /** Set once the owner shared this result with local outbreak alerts. */
+  shared_postal_prefix: string | null;
 }
 
 export interface PlantSummary {
@@ -117,19 +122,37 @@ export interface PlantDetail extends PlantSummary {
   scans: ScanResult[];
 }
 
+export interface LatLng {
+  lat: number;
+  lng: number;
+}
+
 export interface OutbreakAlert {
   id: string;
   crop: Crop;
   label: string;
   display_name: string;
+  category: Category;
   postal_prefix: string;
+  /** Most recent report (YYYY-MM-DD). */
   reported_on: string;
+  /** Different people who reported it (or the sample's count). */
   report_count: number;
   note: string;
+  /** The searched postal area, or a neighbouring one. */
+  area: "yours" | "nearby";
+  is_sample: boolean;
+  /** Approximate centre of the postal area, for the map. */
+  location: LatLng | null;
+  summary: string;
+  tips: string[];
 }
 
 export interface OutbreakResponse {
   postal_prefix: string;
+  center: LatLng | null;
+  window_days: number;
   alerts: OutbreakAlert[];
+  /** true when any alert shown is a sample. */
   is_sample_data: boolean;
 }

@@ -38,7 +38,16 @@ def bearer_token(authorization: str | None = Header(default=None)) -> str:
 
 
 def current_user(authorization: str | None = Header(default=None)) -> dict:
+    """Anyone with a session: a guest or a signed-in account."""
     user = store.user_for_token(bearer_token(authorization))
     if user is None:
         raise AppError(401, "session_expired", "Your session has ended. Please sign in again.")
+    return user
+
+
+def registered_user(authorization: str | None = Header(default=None)) -> dict:
+    """Only signed-in accounts. Guests can scan, but saving plants and sharing reports need an account."""
+    user = current_user(authorization)
+    if user["is_guest"]:
+        raise AppError(403, "account_required", "Create a free account or log in to save your plants.")
     return user

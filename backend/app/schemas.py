@@ -23,12 +23,22 @@ class ApiError(BaseModel):
 class Credentials(BaseModel):
     email: str = Field(max_length=254)
     password: str = Field(min_length=8, max_length=128)
+    # The guest session the person was using, if any. Its scans move to the account.
+    guest_token: str | None = Field(default=None, max_length=200)
+
+
+class GoogleCredential(BaseModel):
+    """The ID token from "Sign in with Google" (Google Identity Services)."""
+
+    credential: str = Field(max_length=4096)
+    guest_token: str | None = Field(default=None, max_length=200)
 
 
 class Session(BaseModel):
     token: str
     user_id: str
-    email: str
+    email: str  # empty for guests
+    is_guest: bool = False
 
 
 class PhotoIssue(BaseModel):
@@ -128,6 +138,12 @@ class ScanResult(BaseModel):
     severity: Severity | None = None
     visuals: DiseaseVisuals | None = None
     attention: Attention | None = None
+    # Set once the owner shares this result with local outbreak alerts (first 3 postal code characters).
+    shared_postal_prefix: str | None = None
+
+
+class ShareRequest(BaseModel):
+    postal_code: str = Field(max_length=10)
 
 
 class PlantCreate(BaseModel):
@@ -150,18 +166,31 @@ class PlantDetail(PlantSummary):
     scans: list[ScanResult] = []
 
 
+class LatLng(BaseModel):
+    lat: float
+    lng: float
+
+
 class OutbreakAlert(BaseModel):
     id: str
     crop: Crop
     label: str
     display_name: str
+    category: Category
     postal_prefix: str
-    reported_on: date
-    report_count: int
+    reported_on: date  # most recent report
+    report_count: int  # different people who reported it (real alerts) or the sample's count
     note: str
+    area: Literal["yours", "nearby"]  # the searched postal area, or a neighbouring one
+    is_sample: bool
+    location: LatLng | None = None  # centre of the postal area, for the map (approximate)
+    summary: str = ""  # one line about the problem, from the care plan
+    tips: list[str] = []  # short prevention steps, from the care plan
 
 
 class OutbreakResponse(BaseModel):
     postal_prefix: str
+    center: LatLng | None = None  # centre of the searched postal area, when known
+    window_days: int
     alerts: list[OutbreakAlert]
-    is_sample_data: bool
+    is_sample_data: bool  # true when any alert shown is a sample

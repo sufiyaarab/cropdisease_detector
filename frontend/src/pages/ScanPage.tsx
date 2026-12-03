@@ -3,15 +3,12 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api, ApiError } from "../api/client";
 import type { Crop } from "../api/types";
+import { CropPicker } from "../components/CropPicker";
+import { PlantIcon } from "../components/PlantIcon";
 import { Notice, Stepper } from "../components/ui";
-import { CROP_OPTIONS, isSymptomsOnly } from "../lib/crops";
+import { CROP_OPTIONS, isSymptomsOnly, storeLastCrop } from "../lib/crops";
 import { preparePhoto } from "../lib/image";
 import { MAX_PHOTOS } from "../lib/validation";
-
-const GROUPS = [
-  { key: "crop", title: "Crops" },
-  { key: "house", title: "House plants" },
-] as const;
 
 interface Photo {
   key: number;
@@ -27,6 +24,8 @@ export function ScanPage() {
   const plantId = useSearchParams()[0].get("plant") ?? undefined;
   const [plantName, setPlantName] = useState<string | null>(null);
   const [crop, setCrop] = useState<Crop | null>(null);
+  // Step 1 (pick the plant) is shown until a plant is picked, or again when the user taps "Change".
+  const [choosing, setChoosing] = useState(!plantId);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +37,7 @@ export function ScanPage() {
   useEffect(() => {
     if (!plantId) return;
     api.getPlant(plantId)
-      .then((plant) => { setCrop(plant.crop); setPlantName(plant.name); })
+      .then((plant) => { setCrop(plant.crop); setPlantName(plant.name); setChoosing(false); })
       .catch((e) => setError(e instanceof ApiError ? e.message : "We could not load that plant."));
   }, [plantId]);
 
@@ -76,7 +75,15 @@ export function ScanPage() {
   const ready = crop !== null && good.length > 0 && !checking && !hasBad && !busy;
 
   // Tells the user the one thing still missing, instead of a silently disabled button.
-  const hint = busy ? "" : !crop ? "Choose the crop first." : photos.length === 0 ? "Add at least one photo."
+  function pick(next: Crop) {
+    setCrop(next);
+    storeLastCrop(next);
+    setChoosing(false);
+  }
+
+  const option = CROP_OPTIONS.find((c) => c.value === crop);
+
+  const hint = busy ? "" : !crop ? "Choose the plant first." : photos.length === 0 ? "Add at least one photo."
     : checking ? "Checking your photo…" : hasBad ? "Remove or retake the photos marked with a problem." : "";
 
   async function submit() {
@@ -110,73 +117,73 @@ export function ScanPage() {
       <Stepper current={step} />
       <h1>{plantName ? `New photo for ${plantName}` : "Scan a plant"}</h1>
 
-      <section className="card">
-        <h2>1. Which plant is it?</h2>
-        {GROUPS.map((group) => (
-          <div key={group.key}>
-            <h3 className="choices-title" id={`crop-group-${group.key}`}>{group.title}</h3>
-            <div className="choices" role="radiogroup" aria-labelledby={`crop-group-${group.key}`}>
-              {CROP_OPTIONS.filter((option) => option.group === group.key).map((option) => (
-                <button key={option.value} type="button" role="radio" aria-checked={crop === option.value}
-                  className={crop === option.value ? "choice selected" : "choice"}
-                  disabled={!!plantId && crop !== option.value}
-                  onClick={() => setCrop(option.value)}>
-                  {option.label}
-                </button>
+      {choosing || !crop ? (
+        <CropPicker value={crop} onPick={pick} />
+      ) : (
+        <section className="card picked-crop">
+          <PlantIcon crop={crop} size={44} />
+          <div className="grow">
+            <p className="muted small">Plant</p>
+            <strong>{option?.label}</strong>
+          </div>
+          {!plantId && <button type="button" className="btn btn-secondary btn-small" onClick={() => setChoosing(true)}>Change</button>}
+          {isSymptomsOnly(crop) && (
+            <p className="muted small picked-note">For this plant the check names the symptom (for example leaf spots or rust), not a specific disease yet.</p>
+          )}
+        </section>
+      )}
+
+      {/* Errors before a plant is picked (e.g. a saved plant could not load) show here. */}
+      {error && (choosing || !crop) && <Notice kind="error">{error}</Notice>}
+
+      {crop && !choosing && (
+        <>
+          <section className="card">
+            <h2>2. Add 1 to {MAX_PHOTOS} photos</h2>
+            <ul className="tips">
+              <li>Fill the frame with one leaf that shows the problem.</li>
+              <li>Use daylight, without flash or direct sun.</li>
+              <li>Hold steady and tap the leaf to focus.</li>
+            </ul>
+
+            <ul className="photo-list">
+              {photos.map((photo, i) => (
+                <li key={photo.key} className={`photo photo-${photo.state}`}>
+                  {photo.previewUrl ? <img className="thumb" src={photo.previewUrl} alt={`Photo ${i + 1}`} /> : <div className="thumb thumb-empty" aria-hidden="true" />}
+                  <div className="photo-info" aria-live="polite">
+                    {photo.state === "checking" && <span>Checking photo…</span>}
+                    {photo.state === "good" && <span className="ok">✓ Photo looks good</span>}
+                    {photo.state === "bad" && photo.problems.map((problem) => (
+                      <p key={problem.message}><strong>{problem.message}</strong> {problem.tip}</p>
+                    ))}
+                  </div>
+                  <button type="button" className="link-btn" onClick={() => remove(photo.key)} aria-label={`Remove photo ${i + 1}`}>
+                    {photo.state === "bad" ? "Remove and retake" : "Remove"}
+                  </button>
+                </li>
               ))}
-            </div>
-          </div>
-        ))}
-        {crop && isSymptomsOnly(crop) && (
-          <p className="muted small">For this plant the check names the symptom (for example leaf spots or rust), not a specific disease yet.</p>
-        )}
-        {!plantId && <p className="muted small">Growing something else? More crops and house plants are on the way.</p>}
-      </section>
+            </ul>
 
-      <section className="card">
-        <h2>2. Add 1 to {MAX_PHOTOS} photos</h2>
-        <ul className="tips">
-          <li>Fill the frame with one leaf that shows the problem.</li>
-          <li>Use daylight, without flash or direct sun.</li>
-          <li>Hold steady and tap the leaf to focus.</li>
-        </ul>
-
-        <ul className="photo-list">
-          {photos.map((photo, i) => (
-            <li key={photo.key} className={`photo photo-${photo.state}`}>
-              {photo.previewUrl ? <img className="thumb" src={photo.previewUrl} alt={`Photo ${i + 1}`} /> : <div className="thumb thumb-empty" aria-hidden="true" />}
-              <div className="photo-info" aria-live="polite">
-                {photo.state === "checking" && <span>Checking photo…</span>}
-                {photo.state === "good" && <span className="ok">✓ Photo looks good</span>}
-                {photo.state === "bad" && photo.problems.map((problem) => (
-                  <p key={problem.message}><strong>{problem.message}</strong> {problem.tip}</p>
-                ))}
+            {photos.length < MAX_PHOTOS && (
+              <div className="row">
+                <button type="button" className="btn btn-secondary" onClick={() => cameraInput.current?.click()}>Take photo</button>
+                <button type="button" className="btn btn-secondary" onClick={() => libraryInput.current?.click()}>Upload photo</button>
               </div>
-              <button type="button" className="link-btn" onClick={() => remove(photo.key)} aria-label={`Remove photo ${i + 1}`}>
-                {photo.state === "bad" ? "Remove and retake" : "Remove"}
-              </button>
-            </li>
-          ))}
-        </ul>
+            )}
+            {/* Hidden inputs: one opens the camera, one opens the photo library. The value is cleared so the same file can be picked again. */}
+            <input ref={cameraInput} type="file" accept="image/*" capture="environment" hidden
+              onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
+            <input ref={libraryInput} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden
+              onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
+          </section>
+          {error && <Notice kind="error">{error}</Notice>}
+          <button className="btn btn-primary" disabled={!ready} onClick={submit}>
+            {busy ? "Analysing your photo…" : "Check my plant"}
+          </button>
+          {hint && <p className="muted center" aria-live="polite">{hint}</p>}
+        </>
+      )}
 
-        {photos.length < MAX_PHOTOS && (
-          <div className="row">
-            <button type="button" className="btn btn-secondary" onClick={() => cameraInput.current?.click()}>Take photo</button>
-            <button type="button" className="btn btn-secondary" onClick={() => libraryInput.current?.click()}>Upload photo</button>
-          </div>
-        )}
-        {/* Hidden inputs: one opens the camera, one opens the photo library. The value is cleared so the same file can be picked again. */}
-        <input ref={cameraInput} type="file" accept="image/*" capture="environment" hidden
-          onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
-        <input ref={libraryInput} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden
-          onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
-      </section>
-
-      {error && <Notice kind="error">{error}</Notice>}
-      <button className="btn btn-primary" disabled={!ready} onClick={submit}>
-        {busy ? "Analysing your photo…" : "Check my plant"}
-      </button>
-      {hint && <p className="muted center" aria-live="polite">{hint}</p>}
       {plantId && <Link className="link-btn center" to={`/plants/${plantId}`}>Cancel</Link>}
     </>
   );

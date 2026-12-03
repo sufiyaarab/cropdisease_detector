@@ -1,18 +1,3 @@
-"""Where the model looked: an occlusion heatmap.
-
-How it works: cover one square of the photo at a time with a plain patch and see how
-much the model's confidence in its answer drops. Squares whose cover makes the
-answer much less likely are the parts the model relied on.
-
-Why not Grad-CAM (yet): Grad-CAM needs the model's last feature maps and gradients,
-and the exported model.tflite only gives the final scores. Occlusion works with any
-model behind the `Classifier` interface, the stub included (the stub's map means
-nothing). For a real Grad-CAM (for this model it equals a class activation map,
-because the heads are global average pooling + one dense layer), the ML export has to
-add a `features` output; see docs/disease-visuals.md.
-
-This is NOT the severity: it shows what drove the answer, not how much leaf is damaged.
-"""
 import numpy as np
 from PIL import Image
 
