@@ -6,6 +6,9 @@ Decision rule (same as ml/src/metrics.py, where the numbers in the model's metri
   - otherwise                                                               -> not sure
 The healthy threshold is higher than 0.70 because calling a sick leaf healthy costs more than a false alarm.
 
+Crops without their own disease head (oats, canola, house plants) get the general symptom head's answer
+(classes.head_for); the model does that routing itself, so this file always passes the crop.
+
 Photos with several leaves: the whole photo is shrunk to 224 x 224, so one small sick leaf can disappear.
 With tiles on, the photo is also checked as overlapping close-ups (a grid of half-size tiles). A tile only counts
 when the plant head sees the chosen crop in it, and it only replaces the whole-photo answer when it shows a
@@ -16,7 +19,7 @@ from dataclasses import dataclass
 import numpy as np
 from PIL import Image
 
-from app.pipeline.classes import CLASSES, PLANT_CLASSES
+from app.pipeline.classes import PLANT_CLASSES, classes_for, head_for
 from app.pipeline.model import Classifier
 from app.schemas import Candidate
 
@@ -32,7 +35,7 @@ class Diagnosis:
 
 
 def healthy_index(crop: str) -> int:
-    return next(i for i, c in enumerate(CLASSES[crop]) if c.category == "healthy")
+    return next(i for i, c in enumerate(classes_for(crop)) if c.category == "healthy")
 
 
 def tiles(image: Image.Image, grid: int) -> list[Image.Image]:
@@ -71,11 +74,12 @@ def diagnose(images: list[Image.Image], crop: str, model: Classifier, threshold:
     # With 2 or 3 photos of the same plant, average the probabilities.
     probs = np.mean([p for p, _ in per_photo], axis=0)
     order = np.argsort(probs)[::-1][:3]
+    items = classes_for(crop)
     candidates = [
         Candidate(
-            label=CLASSES[crop][i].label,
-            display_name=CLASSES[crop][i].display_name,
-            category=CLASSES[crop][i].category,
+            label=items[i].label,
+            display_name=items[i].display_name,
+            category=items[i].category,
             confidence=round(float(probs[i]), 4),
         )
         for i in order
@@ -83,6 +87,7 @@ def diagnose(images: list[Image.Image], crop: str, model: Classifier, threshold:
     top = candidates[0]
     need = threshold
     if top.category == "healthy":
-        need = max(threshold, getattr(model, "healthy_threshold", {}).get(crop, threshold))
+        # healthy thresholds are stored per model head (crops on the general head share one)
+        need = max(threshold, getattr(model, "healthy_threshold", {}).get(head_for(crop), threshold))
     status = "diagnosed" if top.confidence >= need else "not_sure"
     return Diagnosis(status, top, candidates, used_tiles=any(t for _, t in per_photo))

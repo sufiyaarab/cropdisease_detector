@@ -902,7 +902,16 @@
             "enum": [
               "tomato",
               "apple",
-              "corn"
+              "corn",
+              "wheat",
+              "barley",
+              "soybean",
+              "oats",
+              "canola",
+              "money_tree",
+              "snake_plant",
+              "rattlesnake_plant",
+              "succulent"
             ],
             "title": "Crop"
           },
@@ -1035,7 +1044,16 @@
             "enum": [
               "tomato",
               "apple",
-              "corn"
+              "corn",
+              "wheat",
+              "barley",
+              "soybean",
+              "oats",
+              "canola",
+              "money_tree",
+              "snake_plant",
+              "rattlesnake_plant",
+              "succulent"
             ],
             "title": "Crop"
           },
@@ -1114,7 +1132,16 @@
             "enum": [
               "tomato",
               "apple",
-              "corn"
+              "corn",
+              "wheat",
+              "barley",
+              "soybean",
+              "oats",
+              "canola",
+              "money_tree",
+              "snake_plant",
+              "rattlesnake_plant",
+              "succulent"
             ],
             "title": "Crop"
           },
@@ -1180,7 +1207,16 @@
             "enum": [
               "tomato",
               "apple",
-              "corn"
+              "corn",
+              "wheat",
+              "barley",
+              "soybean",
+              "oats",
+              "canola",
+              "money_tree",
+              "snake_plant",
+              "rattlesnake_plant",
+              "succulent"
             ],
             "title": "Crop"
           },

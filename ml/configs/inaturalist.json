@@ -1,0 +1,22 @@
+{
+  "_help": [
+    "Plant ID photos from iNaturalist (public API, no key) for plants that have little or no labelled disease data.",
+    "taxon: scientific name, looked up on iNaturalist. folder: our data folder (a bare plant, see ml/src/labels.py).",
+    "Health is unknown, so these photos only teach the plant head. One photo per observation, CC-licensed photos only.",
+    "max: photos per taxon. Photos are not checked by an expert: look through a sample before training."
+  ],
+  "taxa": [
+    {"taxon": "Avena sativa", "folder": "oats", "max": 800},
+    {"taxon": "Brassica napus", "folder": "canola", "max": 800},
+    {"taxon": "Pachira aquatica", "folder": "money_tree", "max": 500},
+    {"taxon": "Dracaena trifasciata", "folder": "snake_plant", "max": 500},
+    {"taxon": "Goeppertia insignis", "folder": "rattlesnake_plant", "max": 500},
+    {"taxon": "Crassula ovata", "folder": "succulent", "max": 200},
+    {"taxon": "Echeveria", "folder": "succulent", "max": 200},
+    {"taxon": "Aloe vera", "folder": "succulent", "max": 200},
+    {"taxon": "Haworthiopsis attenuata", "folder": "succulent", "max": 150},
+    {"taxon": "Triticum aestivum", "folder": "wheat", "max": 800},
+    {"taxon": "Hordeum vulgare", "folder": "barley", "max": 800},
+    {"taxon": "Glycine max", "folder": "soybean", "max": 300}
+  ]
+}

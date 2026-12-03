@@ -5,6 +5,7 @@ import { api, ApiError } from "../api/client";
 import { CarePlanCard, CategoryBadge, formatDate, LoadState, Notice, ScanPhoto } from "../components/ui";
 import { useLoad } from "../lib/useLoad";
 import { formatConfidence } from "../lib/validation";
+import { cropLabel } from "../lib/crops";
 
 export function PlantPage() {
   const { id = "" } = useParams();
@@ -28,7 +29,7 @@ export function PlantPage() {
     <>
       <Link className="link-btn" to="/plants">‹ My plants</Link>
       <h1>{plant.name}</h1>
-      <p className="muted capitalize">{plant.crop} · saved {formatDate(plant.created_at)}</p>
+      <p className="muted">{cropLabel(plant.crop)} · saved {formatDate(plant.created_at)}</p>
 
       <Link className="btn btn-primary" to={`/scan?plant=${plant.id}`}>Add new photo</Link>
       <p className="muted small center">Add a photo every week or so to monitor progress. The care plan updates if the condition changes.</p>

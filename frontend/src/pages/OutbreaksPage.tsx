@@ -4,6 +4,7 @@ import { api, ApiError } from "../api/client";
 import type { OutbreakResponse } from "../api/types";
 import { formatDate, Notice } from "../components/ui";
 import { parsePostalCode } from "../lib/validation";
+import { cropLabel } from "../lib/crops";
 
 export function OutbreaksPage() {
   const [postalCode, setPostalCode] = useState("");
@@ -50,7 +51,7 @@ export function OutbreaksPage() {
             {result.alerts.map((alert) => (
               <article key={alert.id} className="card">
                 <strong>{alert.display_name}</strong>
-                <p className="capitalize">{alert.crop} · {alert.report_count} {alert.report_count === 1 ? "report" : "reports"}</p>
+                <p>{cropLabel(alert.crop)} · {alert.report_count} {alert.report_count === 1 ? "report" : "reports"}</p>
                 <p className="muted small">Last reported {formatDate(alert.reported_on + "T12:00:00")}</p>
               </article>
             ))}

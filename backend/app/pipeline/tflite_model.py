@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from app.pipeline.classes import CLASSES, PLANT_CLASSES
+from app.pipeline.classes import CLASSES, GENERAL, PLANT_CLASSES, head_for
 from app.pipeline.model import softmax
 
 
@@ -28,11 +28,11 @@ class TFLiteClassifier:
             raise ModelContractError(
                 f"{model_dir}: plant classes are {classes.get('plant')}, the app expects {PLANT_CLASSES}"
             )
-        for crop, items in CLASSES.items():
+        for head, items in CLASSES.items():
             expected = [c.label for c in items]
-            got = classes.get("disease", {}).get(crop)
+            got = classes.get(GENERAL) if head == GENERAL else classes.get("disease", {}).get(head)
             if got != expected:
-                raise ModelContractError(f"{model_dir}: classes for '{crop}' are {got}, the app expects {expected}")
+                raise ModelContractError(f"{model_dir}: classes for '{head}' are {got}, the app expects {expected}")
         calibration = json.loads((model_dir / "calibration.json").read_text())
         self.temperature: dict[str, float] = calibration["temperature"]
         # Per crop: say "healthy" only at or above this calibrated confidence (missing a disease costs more
@@ -54,20 +54,18 @@ class TFLiteClassifier:
         return {crop: np.asarray(v[0], dtype=np.float64) for crop, v in out.items()}
 
     def predict(self, image: Image.Image, crop: str) -> np.ndarray:
-        """Disease probabilities for the given crop, in CLASSES[crop] order."""
-        if crop not in CLASSES:
-            raise ValueError(f"Unsupported crop: {crop}")
-        return softmax(self.logits(image)[crop], self.temperature[crop])
+        """Probabilities from the head that diagnoses this crop (classes_for(crop) order)."""
+        head = head_for(crop)
+        return softmax(self.logits(image)[head], self.temperature[head])
 
     def predict_with_plant(self, image: Image.Image, crop: str) -> tuple[np.ndarray, np.ndarray]:
         """Disease probabilities for `crop` and plant probabilities, from one model run (used for leaf tiles)."""
-        if crop not in CLASSES:
-            raise ValueError(f"Unsupported crop: {crop}")
+        head = head_for(crop)
         out = self.logits(image)
-        return softmax(out[crop], self.temperature[crop]), softmax(out["plant"], self.temperature["plant"])
+        return softmax(out[head], self.temperature[head]), softmax(out["plant"], self.temperature["plant"])
 
     def predict_plant(self, image: Image.Image) -> np.ndarray:
-        """Which plant this is, in PLANT_CLASSES order (tomato, apple, corn, other_plant).
+        """Which plant this is, in PLANT_CLASSES order (the crops and house plants, then other_plant).
 
         Not used by the app yet. Planned use: ask the user to confirm the crop when this
         disagrees with their choice or is under the confidence threshold.

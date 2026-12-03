@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crop Disease Monitor · Capstone G24-01-05</title>
+<meta name="description" content="AI-enabled crop and house plant disease detection from a phone photo. Ontario Tech capstone, group G24-01-05.">
+<!-- Demo button target: change DEMO links below (search for http://localhost:5173) when the app is hosted. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+html{scroll-behavior:smooth}
+body{margin:0;background:#f7f9f6}
+a{color:#23522c}a:hover{color:#163a1e}
+h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif}
+</style>
+</head>
+<body>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1c2420; background: #f7f9f6; min-height: 100vh">
+
+<header style="background: #ffffff; border-bottom: 1px solid #d5ddd7">
+<nav style="max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="#top" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #1c2420; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2f6b3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg>
+Crop Disease Monitor</a>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px">
+<a href="#how" style="text-decoration: none; color: #3f4a44; font-weight: 500">How it works</a>
+<a href="#coverage" style="text-decoration: none; color: #3f4a44; font-weight: 500">What it covers</a>
+<a href="#team" style="text-decoration: none; color: #3f4a44; font-weight: 500">Team</a>
+<a href="http://localhost:5173" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 10px; background: #2f6b3a; color: #ffffff; font-weight: 600; text-decoration: none">Try the demo</a>
+</div>
+</nav>
+</header>
+
+<section id="top" style="max-width: 1200px; margin: 0 auto; padding: 88px 24px 72px; display: flex; flex-wrap: wrap; align-items: center; gap: 56px">
+<div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+<p style="margin: 0; font-weight: 600; color: #2f6b3a; font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase">Ontario Tech capstone · Group G24-01-05</p>
+<h1 style="margin: 0; font-size: 60px; line-height: 1.05; letter-spacing: -0.02em; text-wrap: balance">Photograph a leaf. Know what's wrong and what to do next.</h1>
+<p style="margin: 0; font-size: 19px; line-height: 1.6; color: #4a554f; max-width: 560px">An AI-enabled platform for Canadian crops and house plants. It spots disease from a phone photo, estimates how severe it is, gives a care plan, and tracks the plant over time.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px">
+<a href="http://localhost:5173" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border-radius: 12px; background: #2f6b3a; color: #ffffff; font-weight: 600; font-size: 17px; text-decoration: none">Try the demo</a>
+<a href="#how" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 24px; border-radius: 12px; border: 1px solid #2f6b3a; color: #23522c; font-weight: 600; font-size: 17px; text-decoration: none; background: #ffffff">See how it works</a>
+</div>
+</div>
+<div style="flex: 1 1 360px; min-width: 0; display: flex; justify-content: center">
+<div style="width: 100%; max-width: 380px; background: #ffffff; border: 1px solid #d5ddd7; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 18px 40px rgba(28, 36, 32, 0.08)">
+<div style="height: 180px; border-radius: 12px; background: #e8f2ea; display: grid; place-items: center">
+<svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#2f6b3a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path><circle cx="13" cy="9" r="1.2" fill="#7a4a1c" stroke="none"></circle><circle cx="15.5" cy="12" r="0.9" fill="#7a4a1c" stroke="none"></circle><circle cx="11" cy="13" r="0.8" fill="#7a4a1c" stroke="none"></circle></svg>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<div>
+<p style="margin: 0; font-size: 13px; color: #5b6660">Tomato · example result</p>
+<h3 style="margin: 2px 0 0; font-size: 22px">Late blight</h3>
+</div>
+<span style="padding: 6px 12px; border-radius: 999px; background: #fdf3d7; color: #6b4e00; font-weight: 600; font-size: 13px">Moderate</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; font-size: 13px; color: #5b6660"><span>Leaf area affected</span><span>[%]</span></div>
+<div style="height: 8px; border-radius: 999px; background: #e8f2ea"><div style="width: 38%; height: 8px; border-radius: 999px; background: #2f6b3a"></div></div>
+</div>
+<div style="border-top: 1px solid #e3e8e4; padding-top: 14px; display: flex; flex-direction: column; gap: 8px; font-size: 15px">
+<strong>Care plan</strong>
+<span style="color: #4a554f">1. Remove affected leaves</span>
+<span style="color: #4a554f">2. Keep leaves dry when watering</span>
+<span style="color: #4a554f">3. Check again in a week</span>
+</div>
+</div>
+</div>
+</section>
+
+<section id="how" style="background: #ffffff; border-top: 1px solid #e3e8e4; border-bottom: 1px solid #e3e8e4">
+<div style="max-width: 1200px; margin: 0 auto; padding: 80px 24px; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-direction: column; gap: 10px; max-width: 640px">
+<h2 style="margin: 0; font-size: 40px; letter-spacing: -0.01em">How it works</h2>
+<p style="margin: 0; font-size: 18px; color: #4a554f; line-height: 1.6">From one photo to a plan, in four steps.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px">
+<div style="border: 1px solid #d5ddd7; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 10px; background: #f7f9f6">
+<span style="width: 40px; height: 40px; border-radius: 10px; background: #2f6b3a; color: #ffffff; display: grid; place-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px">1</span>
+<h3 style="margin: 6px 0 0; font-size: 21px">Scan</h3>
+<p style="margin: 0; color: #4a554f; line-height: 1.6">Take or upload a photo of a leaf, stem, fruit or flower, and pick the plant.</p>
+</div>
+<div style="border: 1px solid #d5ddd7; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 10px; background: #f7f9f6">
+<span style="width: 40px; height: 40px; border-radius: 10px; background: #2f6b3a; color: #ffffff; display: grid; place-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px">2</span>
+<h3 style="margin: 6px 0 0; font-size: 21px">Check</h3>
+<p style="margin: 0; color: #4a554f; line-height: 1.6">The app checks the photo is sharp and shows the plant you chose before it diagnoses anything.</p>
+</div>
+<div style="border: 1px solid #d5ddd7; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 10px; background: #f7f9f6">
+<span style="width: 40px; height: 40px; border-radius: 10px; background: #2f6b3a; color: #ffffff; display: grid; place-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px">3</span>
+<h3 style="margin: 6px 0 0; font-size: 21px">Diagnose</h3>
+<p style="margin: 0; color: #4a554f; line-height: 1.6">A deep learning model names the disease or symptom and how sure it is. If it isn&#x27;t sure, it says so.</p>
+</div>
+<div style="border: 1px solid #d5ddd7; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 10px; background: #f7f9f6">
+<span style="width: 40px; height: 40px; border-radius: 10px; background: #2f6b3a; color: #ffffff; display: grid; place-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px">4</span>
+<h3 style="margin: 6px 0 0; font-size: 21px">Act and track</h3>
+<p style="margin: 0; color: #4a554f; line-height: 1.6">Get a care plan and a severity estimate, save the plant, and compare new photos over time.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="coverage" style="max-width: 1200px; margin: 0 auto; padding: 80px 24px; display: flex; flex-direction: column; gap: 36px">
+<div style="display: flex; flex-direction: column; gap: 10px; max-width: 720px">
+<h2 style="margin: 0; font-size: 40px; letter-spacing: -0.01em">What it covers</h2>
+<p style="margin: 0; font-size: 18px; color: #4a554f; line-height: 1.6">The goal is every major Canadian crop and common house plant. Here is where it stands today. Where enough labelled photos exist, the model names the disease. Everywhere else, it describes the symptom so you still know what to look at.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<div style="flex: 3 1 520px; min-width: 0; background: #ffffff; border: 1px solid #d5ddd7; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 18px">
+<div>
+<h3 style="margin: 0; font-size: 22px">Named diseases</h3>
+<p style="margin: 4px 0 0; color: #5b6660">A specific diagnosis, with a care plan for it.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+<div style="border-top: 3px solid #2f6b3a; padding-top: 10px">
+<strong style="font-size: 17px">Wheat</strong>
+<p style="margin: 4px 0 0; color: #4a554f; font-size: 15px; line-height: 1.5">Stripe rust, leaf rust, septoria, powdery mildew</p>
+</div>
+<div style="border-top: 3px solid #2f6b3a; padding-top: 10px">
+<strong style="font-size: 17px">Corn</strong>
+<p style="margin: 4px 0 0; color: #4a554f; font-size: 15px; line-height: 1.5">Northern leaf blight, common rust, gray leaf spot</p>
+</div>
+<div style="border-top: 3px solid #2f6b3a; padding-top: 10px">
+<strong style="font-size: 17px">Soybean</strong>
+<p style="margin: 4px 0 0; color: #4a554f; font-size: 15px; line-height: 1.5">Bacterial blight, cercospora, downy mildew, frogeye leaf spot</p>
+</div>
+<div style="border-top: 3px solid #2f6b3a; padding-top: 10px">
+<strong style="font-size: 17px">Barley</strong>
+<p style="margin: 4px 0 0; color: #4a554f; font-size: 15px; line-height: 1.5">Net blotch, scald</p>
+</div>
+<div style="border-top: 3px solid #2f6b3a; padding-top: 10px">
+<strong style="font-size: 17px">Tomato</strong>
+<p style="margin: 4px 0 0; color: #4a554f; font-size: 15px; line-height: 1.5">Early blight, late blight, septoria leaf spot, spider mites</p>
+</div>
+<div style="border-top: 3px solid #2f6b3a; padding-top: 10px">
+<strong style="font-size: 17px">Apple</strong>
+<p style="margin: 4px 0 0; color: #4a554f; font-size: 15px; line-height: 1.5">Scab, cedar apple rust, black rot</p>
+</div>
+</div>
+</div>
+<div style="flex: 2 1 340px; min-width: 0; background: #e8f2ea; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 18px">
+<div>
+<h3 style="margin: 0; font-size: 22px">General symptoms</h3>
+<p style="margin: 4px 0 0; color: #3f4a44">Healthy, leaf spots, rust, mildew, blight, virus-like mottling, pest damage, yellowing, wilting or browning.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span style="padding: 8px 14px; border-radius: 999px; background: #ffffff; border: 1px solid #c4d6c8; font-weight: 500; font-size: 15px">Oats</span>
+<span style="padding: 8px 14px; border-radius: 999px; background: #ffffff; border: 1px solid #c4d6c8; font-weight: 500; font-size: 15px">Canola</span>
+<span style="padding: 8px 14px; border-radius: 999px; background: #ffffff; border: 1px solid #c4d6c8; font-weight: 500; font-size: 15px">Money tree</span>
+<span style="padding: 8px 14px; border-radius: 999px; background: #ffffff; border: 1px solid #c4d6c8; font-weight: 500; font-size: 15px">Snake plant</span>
+<span style="padding: 8px 14px; border-radius: 999px; background: #ffffff; border: 1px solid #c4d6c8; font-weight: 500; font-size: 15px">Rattlesnake plant</span>
+<span style="padding: 8px 14px; border-radius: 999px; background: #ffffff; border: 1px solid #c4d6c8; font-weight: 500; font-size: 15px">Succulents</span>
+</div>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 16px 20px; border: 1px dashed #9fb8a5; border-radius: 12px; color: #3f4a44">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2f6b3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+<span>More crops and house plants are added as new labelled photos come in. Each one starts with general symptoms and moves to named diseases once there is enough data.</span>
+</div>
+</section>
+
+<section style="background: #ffffff; border-top: 1px solid #e3e8e4; border-bottom: 1px solid #e3e8e4">
+<div style="max-width: 1200px; margin: 0 auto; padding: 80px 24px; display: flex; flex-wrap: wrap; gap: 48px">
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 40px; letter-spacing: -0.01em">Honest about what it knows</h2>
+<p style="margin: 0; font-size: 18px; color: #4a554f; line-height: 1.6">Lab photos are easy. Real fields and kitchens aren't. We test on photos taken in the field and design the app to say so when it isn't sure.</p>
+</div>
+<div style="flex: 2 1 520px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<strong style="font-size: 17px">Tested on field photos</strong>
+<p style="margin: 0; color: #4a554f; line-height: 1.6">Scores are reported on real field photos, kept separate from lab images.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<strong style="font-size: 17px">&quot;Not sure&quot; over a wrong guess</strong>
+<p style="margin: 0; color: #4a554f; line-height: 1.6">Low-confidence answers are flagged instead of shown as a diagnosis.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<strong style="font-size: 17px">Missing a disease costs more</strong>
+<p style="margin: 0; color: #4a554f; line-height: 1.6">Training penalises calling a sick plant healthy more than a false alarm.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<strong style="font-size: 17px">Runs light</strong>
+<p style="margin: 0; color: #4a554f; line-height: 1.6">One compact model (about 8 MB) covers every plant, so it can run on modest hardware.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="team" style="max-width: 1200px; margin: 0 auto; padding: 80px 24px; display: flex; flex-direction: column; gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 10px; max-width: 640px">
+<h2 style="margin: 0; font-size: 40px; letter-spacing: -0.01em">The team</h2>
+<p style="margin: 0; font-size: 18px; color: #4a554f; line-height: 1.6">Group G24-01-05, a final-year Software Engineering capstone at Ontario Tech University.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px">
+<div style="background: #ffffff; border: 1px solid #d5ddd7; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+<span style="width: 44px; height: 44px; border-radius: 999px; background: #e8f2ea; color: #23522c; display: grid; place-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700">HF</span>
+<strong style="font-size: 17px">Huzaifa Farhan</strong>
+<a href="mailto:huzaifa.farhan@ontariotechu.net" style="font-size: 14px; overflow-wrap: anywhere">huzaifa.farhan@ontariotechu.net</a>
+</div>
+<div style="background: #ffffff; border: 1px solid #d5ddd7; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+<span style="width: 44px; height: 44px; border-radius: 999px; background: #e8f2ea; color: #23522c; display: grid; place-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700">SA</span>
+<strong style="font-size: 17px">Sufiya Arab</strong>
+<a href="mailto:sufiya.arab@ontariotechu.net" style="font-size: 14px; overflow-wrap: anywhere">sufiya.arab@ontariotechu.net</a>
+</div>
+<div style="background: #ffffff; border: 1px solid #d5ddd7; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+<span style="width: 44px; height: 44px; border-radius: 999px; background: #e8f2ea; color: #23522c; display: grid; place-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700">CE</span>
+<strong style="font-size: 17px">Cameron Edwards</strong>
+<a href="mailto:cameron.edwards8@ontariotechu.net" style="font-size: 14px; overflow-wrap: anywhere">cameron.edwards8@ontariotechu.net</a>
+</div>
+<div style="background: #ffffff; border: 1px solid #d5ddd7; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+<span style="width: 44px; height: 44px; border-radius: 999px; background: #e8f2ea; color: #23522c; display: grid; place-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700">CO</span>
+<strong style="font-size: 17px">Chimamaka Okechukwu</strong>
+<a href="mailto:chimamaka.okechukwu@ontariotechu.net" style="font-size: 14px; overflow-wrap: anywhere">chimamaka.okechukwu@ontariotechu.net</a>
+</div>
+<div style="background: #ffffff; border: 1px solid #d5ddd7; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+<span style="width: 44px; height: 44px; border-radius: 999px; background: #e8f2ea; color: #23522c; display: grid; place-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700">SJ</span>
+<strong style="font-size: 17px">Syed Mesam Jafri</strong>
+<a href="mailto:syedmesam.jafri@ontariotechu.net" style="font-size: 14px; overflow-wrap: anywhere">syedmesam.jafri@ontariotechu.net</a>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px">
+<div style="background: #e8f2ea; border-radius: 16px; padding: 22px">
+<p style="margin: 0; font-size: 13px; color: #3f4a44; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600">Supervisor</p>
+<p style="margin: 6px 0 0; font-size: 19px; font-weight: 600">Dr. Sanaa Alwidian</p>
+<p style="margin: 6px 0 0; color: #3f4a44">Department of Electrical, Computer and Software Engineering</p>
+</div>
+<div style="background: #e8f2ea; border-radius: 16px; padding: 22px">
+<p style="margin: 0; font-size: 13px; color: #3f4a44; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600">Course</p>
+<p style="margin: 6px 0 0; font-size: 19px; font-weight: 600">ENGR 4111U / 4222U</p>
+<p style="margin: 6px 0 0; color: #3f4a44">Capstone Systems Design I and II</p>
+</div>
+</div>
+</section>
+
+<section style="background: #23522c">
+<div style="max-width: 1200px; margin: 0 auto; padding: 72px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 36px; color: #ffffff">Try it on your own plant</h2>
+<p style="margin: 0; font-size: 18px; color: #d6e7da">Log in with the demo account and scan a leaf photo.</p>
+</div>
+<a href="http://localhost:5173" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border-radius: 12px; background: #ffffff; color: #23522c; font-weight: 600; font-size: 17px; text-decoration: none">Try the demo</a>
+</div>
+</section>
+
+<footer style="max-width: 1200px; margin: 0 auto; padding: 28px 24px 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; color: #5b6660; font-size: 14px">
+<span>Crop Disease Monitor · Group G24-01-05 · Ontario Tech University, 2026–2027</span>
+<span>Diagnoses are guidance, not a replacement for an agronomist or plant expert.</span>
+</footer>
+
+</div>
+</body>
+</html>

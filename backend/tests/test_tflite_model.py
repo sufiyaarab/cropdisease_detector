@@ -10,14 +10,14 @@ from PIL import Image
 
 pytest.importorskip("ai_edge_litert")
 
-from app.pipeline.classes import CLASSES, PLANT_CLASSES  # noqa: E402
+from app.pipeline.classes import CLASSES, GENERAL, PLANT_CLASSES  # noqa: E402
 from app.pipeline.tflite_model import ModelContractError, TFLiteClassifier  # noqa: E402
 
 
 def test_rejects_model_with_wrong_class_order(tmp_path):
-    disease = {crop: [c.label for c in items] for crop, items in CLASSES.items()}
+    disease = {crop: [c.label for c in items] for crop, items in CLASSES.items() if crop != GENERAL}
     disease["tomato"] = list(reversed(disease["tomato"]))
-    classes = {"plant": PLANT_CLASSES, "disease": disease}
+    classes = {"plant": PLANT_CLASSES, "disease": disease, GENERAL: [c.label for c in CLASSES[GENERAL]]}
     (tmp_path / "classes.json").write_text(json.dumps(classes))
     with pytest.raises(ModelContractError):
         TFLiteClassifier(tmp_path)
@@ -50,7 +50,14 @@ def test_real_model_with_leaf_tiles():
 
 
 def test_rejects_model_without_plant_head(tmp_path):
-    disease = {crop: [c.label for c in items] for crop, items in CLASSES.items()}
+    disease = {crop: [c.label for c in items] for crop, items in CLASSES.items() if crop != GENERAL}
     (tmp_path / "classes.json").write_text(json.dumps({"disease": disease}))
+    with pytest.raises(ModelContractError):
+        TFLiteClassifier(tmp_path)
+
+
+def test_rejects_model_without_general_head(tmp_path):
+    disease = {crop: [c.label for c in items] for crop, items in CLASSES.items() if crop != GENERAL}
+    (tmp_path / "classes.json").write_text(json.dumps({"plant": PLANT_CLASSES, "disease": disease}))
     with pytest.raises(ModelContractError):
         TFLiteClassifier(tmp_path)

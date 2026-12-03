@@ -1,8 +1,10 @@
 """Train the crop disease classifier (Tier 1 engine, Report 2 final concept).
 
-Model: one EfficientNet-B0 backbone (ImageNet weights) shared by four heads:
-  - plant:  which plant is this? tomato / apple / corn / other_plant
-  - tomato, apple, corn: which disease, given the plant (configs/classes.json order)
+Model: one EfficientNet-B0 backbone (ImageNet weights) shared by small heads (configs/classes.json order):
+  - plant:   which plant is this? (crops, house plants, other_plant)
+  - <crop>:  which disease, given the plant, for every crop with disease data (tomato, apple, corn, wheat, ...)
+  - general: which symptom (healthy, leaf spot, rust, mildew, ...), for any plant. Plants without their own
+             disease head (oats, canola, house plants) are diagnosed with this head.
 Every head outputs logits; the backend applies softmax(logits / T) with T per head.
 
 Stage 1 (fast, fine on CPU): the backbone stays frozen, we cache its features once
@@ -10,9 +12,12 @@ Stage 1 (fast, fine on CPU): the backbone stays frozen, we cache its features on
 Stage 2 (optional, use a GPU such as Colab): --fine-tune-epochs N also trains the top
 of the backbone, end to end on augmented photos.
 
-Data layout (made by prepare_plantvillage.py / download_roboflow.py):
-    data/<label>/*.jpg     e.g. data/tomato_late_blight/pv_0001.jpg, data/other_plant/pv_pepper_0001.jpg
-Every disease photo also teaches the plant head; other_plant photos only teach the plant head.
+Data layout (made by prepare_plantvillage.py / download_roboflow.py / prepare_folder_datasets.py / fetch_inaturalist.py):
+    data/<folder>/*.jpg    the folder name says what is known about the photo (see labels.py):
+      data/wheat_stripe_rust/   plant + wheat head + general head
+      data/oats__rust/          plant + general head
+      data/succulent/           plant head only
+A head only trains on the photos it has a label for.
 
 Run:
     python ml/src/train.py --data data/ --out ml/artifacts/v0.1 --version v0.1                       # CPU
@@ -48,20 +53,20 @@ import numpy as np
 import tensorflow as tf
 import keras
 
+import labels as L
 from metrics import evaluate_head, is_field, matches, print_head, source_of
 
 IMG_SIZE = 224
 SEED = 42
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = L.ROOT
 IMG_EXT = {".jpg", ".jpeg", ".png"}
-OTHER = "other_plant"
+OTHER = L.OTHER
 
 
 def load_classes():
-    raw = json.loads((ROOT / "configs/classes.json").read_text())
-    heads = {"plant": raw["plant"], **raw["disease"]}
-    assert raw["plant"][:-1] == list(raw["disease"]) and raw["plant"][-1] == OTHER, "plant list must be crops + other_plant"
-    return raw, heads
+    raw = L.load_raw()
+    L.check(raw)
+    return raw, L.heads(raw)
 
 
 def group_key(path: str) -> str:
@@ -77,26 +82,45 @@ def split_of(path: str, val: float, test: float) -> str:
     return "test" if h < test else "val" if h < test + val else "train"
 
 
-def list_split(data: Path, raw: dict, val=0.15, test=0.15, sources=None):
-    """About 70/15/15 per label folder, split by photo group (see group_key).
+def keep_share(path: str) -> float:
+    """Deterministic number in [0, 1) per photo group, used to cap big folders the same way every run."""
+    return int(hashlib.md5(("cap" + group_key(path)).encode()).hexdigest()[:8], 16) / 2**32
+
+
+def list_split(data: Path, raw: dict, val=0.15, test=0.15, sources=None, max_per_folder=None):
+    """About 70/15/15 per data folder, split by photo group (see group_key).
     sources: only use these sources for train/val (test always keeps every source, so runs compare fairly).
+    max_per_folder: keep at most this many photos per folder AND source (a big dataset can't drown the rest).
     Returns {split: [(path, {head: target or -1}), ...]}."""
-    heads = ["plant", *raw["disease"]]
-    folders = [(lab, crop, i) for crop, labels in raw["disease"].items() for i, lab in enumerate(labels)]
-    folders.append((OTHER, None, None))
     out = {"train": [], "val": [], "test": []}
-    for label, crop, idx in folders:
-        files = sorted(str(p) for p in (data / label).glob("*") if p.suffix.lower() in IMG_EXT)
-        if not files:
-            raise SystemExit(f"No images for {label} in {data / label}")
-        target = {h: -1 for h in heads}
-        target["plant"] = raw["plant"].index(crop) if crop else raw["plant"].index(OTHER)
-        if crop:
-            target[crop] = idx
+    unknown, used = [], set()
+    for folder in sorted(d for d in data.iterdir() if d.is_dir()):
+        target = L.targets_for(folder.name, raw)
+        if target is None:
+            unknown.append(folder.name)
+            continue
+        files = sorted(str(p) for p in folder.glob("*") if p.suffix.lower() in IMG_EXT)
+        if max_per_folder:
+            by_src: dict[str, list[str]] = {}
+            for f in files:
+                by_src.setdefault(source_of(f), []).append(f)
+            files = sorted(f for group in by_src.values() for f in sorted(group, key=keep_share)[:max_per_folder])
+        if files:
+            used.add(folder.name)
         for f in files:
             part = split_of(f, val, test)
             if part == "test" or sources is None or matches(source_of(f), sources):
                 out[part].append((f, target))
+    if unknown:
+        print(f"[data] skipped folders that aren't labels of ours: {unknown}", flush=True)
+    for head, labels in L.heads(raw).items():
+        idx = {t[head] for items in out.values() for _, t in items if t[head] >= 0}
+        empty = [lab for i, lab in enumerate(labels) if i not in idx]
+        if len(idx) < 2:
+            raise SystemExit(f"Head '{head}' has photos for {len(idx)} class(es); it needs at least 2. "
+                             f"Missing: {empty}")
+        if empty:
+            print(f"[data] WARNING {head}: no photos for {empty} (the head can never predict them)", flush=True)
     rng = random.Random(SEED)
     for items in out.values():
         rng.shuffle(items)
@@ -238,9 +262,11 @@ def fit_head(x, y, xv, yv, head, n_classes, args):
     model.compile(optimizer=keras.optimizers.AdamW(getattr(args, "lr_heads", 1e-3),
                                                    weight_decay=getattr(args, "weight_decay", 1e-4)),
                   loss=make_loss(None if head == "plant" else 0, args.miss_penalty, args.focal_gamma))
-    model.fit(x, y, validation_data=(xv, yv), epochs=args.epochs, batch_size=128, verbose=0,
-              callbacks=[keras.callbacks.ReduceLROnPlateau(factor=0.5, patience=3, min_lr=1e-5),
-                         keras.callbacks.EarlyStopping(patience=6, restore_best_weights=True)])
+    has_val = len(yv) > 0  # a head with no validation photos (tiny dataset) watches its training loss instead
+    watch = "val_loss" if has_val else "loss"
+    model.fit(x, y, validation_data=(xv, yv) if has_val else None, epochs=args.epochs, batch_size=128, verbose=0,
+              callbacks=[keras.callbacks.ReduceLROnPlateau(monitor=watch, factor=0.5, patience=3, min_lr=1e-5),
+                         keras.callbacks.EarlyStopping(monitor=watch, patience=6, restore_best_weights=True)])
     return model
 
 
@@ -265,13 +291,15 @@ def main():
     ap.add_argument("--lr-fine-tune", type=float, default=1e-4, help="stage 2 peak rate (warmup, then cosine decay)")
     ap.add_argument("--warmup-epochs", type=float, default=1.0, help="stage 2 linear warmup length (0 = none)")
     ap.add_argument("--weight-decay", type=float, default=1e-4, help="AdamW decoupled weight decay (0 = plain Adam)")
+    ap.add_argument("--max-per-folder", type=int, default=None,
+                    help="cap each data folder at this many photos per source (e.g. 1500), keeps big datasets from dominating")
     ap.add_argument("--sources", nargs="+", default=None,
                     help="train only on these sources, e.g. plantvillage fieldplant plantdoc pp2021 (test keeps all)")
     args = ap.parse_args()
 
     keras.utils.set_random_seed(SEED)
     raw, heads = load_classes()
-    split = list_split(args.data, raw, sources=args.sources)
+    split = list_split(args.data, raw, sources=args.sources, max_per_folder=args.max_per_folder)
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "splits.json").write_text(json.dumps(split))
     print("GPUs:", tf.config.list_physical_devices("GPU") or "none (CPU)", flush=True)
@@ -294,10 +322,10 @@ def main():
         yva = label_and_weight(va, head, cws[head], args.field_weight)
         mtr, mva = ytr[:, 0] >= 0, yva[:, 0] >= 0
         trained[head] = fit_head(xtr[mtr], ytr[mtr], xva[mva], yva[mva], head, len(labels), args)
-        acc = (trained[head].predict(xva[mva], verbose=0).argmax(1) == yva[mva, 0]).mean()
+        acc = (trained[head].predict(xva[mva], verbose=0).argmax(1) == yva[mva, 0]).mean() if mva.any() else float("nan")
         print(f"[heads] {head}: val acc {acc:.4f}", flush=True)
 
-    # One model, four named outputs (logits).
+    # One model, one named output (logits) per head.
     inp = keras.Input((IMG_SIZE, IMG_SIZE, 3), name="image")
     feat = backbone(inp, training=False)  # training=False keeps BatchNorm frozen, also while fine-tuning
     feat = keras.layers.Dropout(0.3)(feat)
@@ -349,7 +377,8 @@ def main():
     export_tflite(full, args.out, sample=split["test"][0][0])
 
     sources = sorted({source_of(p) for s in split.values() for p, _ in s})
-    (args.out / "classes.json").write_text(json.dumps({"plant": raw["plant"], "disease": raw["disease"]}, indent=2))
+    (args.out / "classes.json").write_text(json.dumps({k: raw[k] for k in ("plant", "disease", "general_only",
+                                                                         "general", "general_map")}, indent=2))
     (args.out / "calibration.json").write_text(json.dumps({"temperature": calibration, "healthy_threshold": healthy_thr,
                                                          "confidence_threshold": args.threshold}, indent=2))
     (args.out / "preprocess.json").write_text(json.dumps({
@@ -357,12 +386,14 @@ def main():
         "color": "RGB", "input_range": [0, 255], "dtype": "float32",
         "mean": None, "std": None,
         "note": "EfficientNet-B0 in Keras rescales and normalises inside the model, so pass raw 0-255 pixels.",
-        "outputs": "logits per head: plant / tomato / apple / corn; probabilities = softmax(logits / T[head])",
+        "outputs": f"logits per head: {' / '.join(heads)}; probabilities = softmax(logits / T[head])",
     }, indent=2))
     (args.out / "metrics.json").write_text(json.dumps({
         "version": args.version,
         "data_sources": {"plantvillage": "PlantVillage (lab photos)", "pp2021": "Plant Pathology 2021 (orchard photos)",
-                         "other": "Roboflow Universe projects (field photos)"},
+                         "rf_*": "Roboflow Universe projects (field photos)",
+                         "inat": "iNaturalist (plant ID photos, health unknown)",
+                         "other": "datasets in configs/folder_datasets.json (tag = file name prefix)"},
         "sources_used": sources,
         "split": "about 70/15/15 by photo (all leaves of one field photo in the same split), see splits.json",
         "warning": "PlantVillage test images are lab photos like the training ones, so overall scores are much higher "

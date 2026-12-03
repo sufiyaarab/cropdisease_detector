@@ -56,9 +56,14 @@ def test_levels_round_up(pct, disease, level):
     assert level_for(pct, disease) == level
 
 
+# Crops the frontend can draw leaves for (LeafLook.leaf). New crops and the general head have no drawings yet:
+# their results come back with visuals=None until visuals.json and the frontend's LeafDrawing get them.
+DRAWN = ("tomato", "apple", "corn")
+
+
 def test_every_label_has_pictures_content():
-    for items in CLASSES.values():
-        for item in items:
+    for crop in DRAWN:
+        for item in CLASSES[crop]:
             visuals = get_visuals(item.label)
             assert visuals is not None, item.label
             assert len(visuals.examples) == 3

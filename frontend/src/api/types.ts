@@ -1,7 +1,13 @@
 // Mirrors backend/app/schemas.py. Change both files together
 // (the source of truth is contracts/openapi.json).
 
-export type Crop = "tomato" | "apple" | "corn";
+// Must match Crop in backend/app/schemas.py.
+export type Crop =
+  | "tomato" | "apple" | "corn" | "wheat" | "barley" | "soybean"
+  | "oats" | "canola" | "money_tree" | "snake_plant" | "rattlesnake_plant" | "succulent";
+
+/** Crops with leaf drawings (disease pictures). Other crops get results without pictures for now. */
+export type DrawnLeaf = "tomato" | "apple" | "corn";
 export type Category = "disease" | "pest" | "healthy";
 export type ScanStatus = "diagnosed" | "not_sure" | "rejected";
 
@@ -65,7 +71,7 @@ export interface Attention {
 }
 
 export interface LeafLook {
-  leaf: Crop;
+  leaf: DrawnLeaf;
   lesion: string;
   where: "lower" | "upper" | "all";
 }

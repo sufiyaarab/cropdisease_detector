@@ -4,14 +4,14 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api, ApiError } from "../api/client";
 import type { Crop } from "../api/types";
 import { Notice, Stepper } from "../components/ui";
+import { CROP_OPTIONS, isSymptomsOnly } from "../lib/crops";
 import { preparePhoto } from "../lib/image";
 import { MAX_PHOTOS } from "../lib/validation";
 
-const CROPS: { value: Crop; label: string }[] = [
-  { value: "tomato", label: "Tomato" },
-  { value: "apple", label: "Apple" },
-  { value: "corn", label: "Corn" },
-];
+const GROUPS = [
+  { key: "crop", title: "Crops" },
+  { key: "house", title: "House plants" },
+] as const;
 
 interface Photo {
   key: number;
@@ -111,18 +111,26 @@ export function ScanPage() {
       <h1>{plantName ? `New photo for ${plantName}` : "Scan a plant"}</h1>
 
       <section className="card">
-        <h2>1. Which crop is it?</h2>
-        <div className="choices" role="radiogroup" aria-label="Crop">
-          {CROPS.map((option) => (
-            <button key={option.value} type="button" role="radio" aria-checked={crop === option.value}
-              className={crop === option.value ? "choice selected" : "choice"}
-              disabled={!!plantId && crop !== option.value}
-              onClick={() => setCrop(option.value)}>
-              {option.label}
-            </button>
-          ))}
-        </div>
-        {!plantId && <p className="muted small">Growing something else? Other crops are not supported yet.</p>}
+        <h2>1. Which plant is it?</h2>
+        {GROUPS.map((group) => (
+          <div key={group.key}>
+            <h3 className="choices-title" id={`crop-group-${group.key}`}>{group.title}</h3>
+            <div className="choices" role="radiogroup" aria-labelledby={`crop-group-${group.key}`}>
+              {CROP_OPTIONS.filter((option) => option.group === group.key).map((option) => (
+                <button key={option.value} type="button" role="radio" aria-checked={crop === option.value}
+                  className={crop === option.value ? "choice selected" : "choice"}
+                  disabled={!!plantId && crop !== option.value}
+                  onClick={() => setCrop(option.value)}>
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+        {crop && isSymptomsOnly(crop) && (
+          <p className="muted small">For this plant the check names the symptom (for example leaf spots or rust), not a specific disease yet.</p>
+        )}
+        {!plantId && <p className="muted small">Growing something else? More crops and house plants are on the way.</p>}
       </section>
 
       <section className="card">

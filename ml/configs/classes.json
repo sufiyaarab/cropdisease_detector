@@ -1,9 +1,56 @@
 {
-  "_note": "Must match backend/app/pipeline/classes.py exactly (labels and order). See contracts/model_io.md.",
-  "plant": ["tomato", "apple", "corn", "other_plant"],
+  "_note": [
+    "Must match backend/app/pipeline/classes.py exactly (labels and order). See contracts/model_io.md.",
+    "plant: every plant the user can pick, then other_plant last. Crops listed under 'disease' get their own disease head;",
+    "the rest (general_only) are diagnosed by the 'general' symptom head only.",
+    "general: symptom head trained on EVERY photo whose symptom is known. general_map says which symptom each disease shows.",
+    "Data folders (data/<folder>/): a disease label (wheat_stripe_rust), <plant>__<symptom> (oats__rust, other_plant__blight),",
+    "or a bare plant (succulent, other_plant) for photos where only the plant is known. See ml/src/labels.py."
+  ],
+  "plant": [
+    "tomato", "apple", "corn", "wheat", "barley", "soybean",
+    "oats", "canola", "money_tree", "snake_plant", "rattlesnake_plant", "succulent",
+    "other_plant"
+  ],
   "disease": {
     "tomato": ["tomato_healthy", "tomato_early_blight", "tomato_late_blight", "tomato_septoria_leaf_spot", "tomato_spider_mites"],
     "apple": ["apple_healthy", "apple_scab", "apple_cedar_rust", "apple_black_rot"],
-    "corn": ["corn_healthy", "corn_northern_leaf_blight", "corn_common_rust", "corn_gray_leaf_spot"]
+    "corn": ["corn_healthy", "corn_northern_leaf_blight", "corn_common_rust", "corn_gray_leaf_spot"],
+    "wheat": ["wheat_healthy", "wheat_stripe_rust", "wheat_leaf_rust", "wheat_septoria", "wheat_powdery_mildew"],
+    "barley": ["barley_healthy", "barley_net_blotch", "barley_scald"],
+    "soybean": ["soybean_healthy", "soybean_bacterial_blight", "soybean_cercospora_leaf_blight", "soybean_downy_mildew", "soybean_frogeye_leaf_spot"]
+  },
+  "general_only": ["oats", "canola", "money_tree", "snake_plant", "rattlesnake_plant", "succulent"],
+  "general": [
+    "symptom_healthy", "symptom_leaf_spot", "symptom_rust", "symptom_mildew", "symptom_blight",
+    "symptom_virus", "symptom_pest_damage", "symptom_yellowing", "symptom_wilting_browning"
+  ],
+  "general_map": {
+    "tomato_healthy": "symptom_healthy",
+    "tomato_early_blight": "symptom_leaf_spot",
+    "tomato_late_blight": "symptom_blight",
+    "tomato_septoria_leaf_spot": "symptom_leaf_spot",
+    "tomato_spider_mites": "symptom_pest_damage",
+    "apple_healthy": "symptom_healthy",
+    "apple_scab": "symptom_leaf_spot",
+    "apple_cedar_rust": "symptom_rust",
+    "apple_black_rot": "symptom_leaf_spot",
+    "corn_healthy": "symptom_healthy",
+    "corn_northern_leaf_blight": "symptom_blight",
+    "corn_common_rust": "symptom_rust",
+    "corn_gray_leaf_spot": "symptom_leaf_spot",
+    "wheat_healthy": "symptom_healthy",
+    "wheat_stripe_rust": "symptom_rust",
+    "wheat_leaf_rust": "symptom_rust",
+    "wheat_septoria": "symptom_leaf_spot",
+    "wheat_powdery_mildew": "symptom_mildew",
+    "barley_healthy": "symptom_healthy",
+    "barley_net_blotch": "symptom_blight",
+    "barley_scald": "symptom_blight",
+    "soybean_healthy": "symptom_healthy",
+    "soybean_bacterial_blight": "symptom_leaf_spot",
+    "soybean_cercospora_leaf_blight": "symptom_blight",
+    "soybean_downy_mildew": "symptom_mildew",
+    "soybean_frogeye_leaf_spot": "symptom_leaf_spot"
   }
 }
