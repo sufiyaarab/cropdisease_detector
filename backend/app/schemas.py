@@ -1,8 +1,3 @@
-"""Shapes of everything the API sends and receives.
-
-FastAPI turns these into contracts/openapi.json, which the frontend types mirror.
-Change a shape here only together with frontend/src/api/types.ts.
-"""
 from datetime import date, datetime
 from typing import Literal
 

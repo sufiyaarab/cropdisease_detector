@@ -1,9 +1,3 @@
-"""In-memory data store for local development.
-
-Everything is lost when the server restarts. The method names match the tables
-in db/migrations/001_init.sql, so a database-backed class with the same
-methods can replace this one later without changing the API code.
-"""
 import hashlib
 import secrets
 import uuid
