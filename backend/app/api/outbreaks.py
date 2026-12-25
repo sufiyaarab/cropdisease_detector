@@ -1,6 +1,7 @@
 import json
 import math
 import re
+from datetime import date, timedelta
 from functools import lru_cache
 from pathlib import Path
 
@@ -80,20 +81,16 @@ def _alert(id: str, crop: str, label: str, prefix: str, reported_on, count: int,
 
 
 def real_alerts(store: Store, searched: str) -> list[OutbreakAlert]:
-    groups: dict[tuple[str, str], dict] = {}
-    for report in store.recent_reports(settings.outbreak_window_days):
-        if report["label"] not in BY_LABEL or area_of(searched, report["postal_prefix"]) is None:
-            continue
-        group = groups.setdefault((report["postal_prefix"], report["label"]),
-                                  {"crop": report["crop"], "users": set(), "latest": report["reported_on"]})
-        group["users"].add(report["user_id"])
-        group["latest"] = max(group["latest"], report["reported_on"])
-    return [
-        _alert(f"{prefix}-{label}", g["crop"], label, prefix, g["latest"], len(g["users"]),
-               "Shared by people using the app.", area_of(searched, prefix), False)
-        for (prefix, label), g in groups.items()
-        if len(g["users"]) >= settings.outbreak_min_reporters
-    ]
+    """Alerts built from shared scans by app/alerts/rule.py (ER-11). Only alerts an administrator
+    approved are shown, and only while their latest report is inside the window."""
+    since = date.today() - timedelta(days=settings.outbreak_window_days - 1)
+    found = []
+    for a in store.alerts.values():
+        area = area_of(searched, a["postal_prefix"])
+        if a["status"] == "approved" and area and a["last_report"] >= since and a["label"] in BY_LABEL:
+            found.append(_alert(a["id"], a["crop"], a["label"], a["postal_prefix"], a["last_report"], a["users"],
+                                "Shared by gardeners using the app and checked by an administrator.", area, False))
+    return found
 
 
 def sample_alerts(searched: str) -> list[OutbreakAlert]:

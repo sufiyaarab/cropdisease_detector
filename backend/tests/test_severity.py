@@ -109,9 +109,12 @@ def test_occlusion_map_finds_what_the_model_used():
     assert sum(map(sum, grid)) == 1.0  # nothing else mattered
 
 
-def test_disease_scan_has_attention_but_healthy_does_not(client, auth, model):
+def test_attention_is_made_on_demand_for_disease_only(client, auth, model):
     body = scan(client, auth).json()
-    assert body["attention"]["method"] == "occlusion"
-    assert len(body["attention"]["grid"]) == 7
+    assert body["attention"] is None  # E1: not computed during the scan
+    made = client.post(f"/scans/{body['id']}/attention", headers=auth)
+    assert made.status_code == 200 and made.json()["method"] == "occlusion" and len(made.json()["grid"]) == 7
+    assert client.get(f"/scans/{body['id']}", headers=auth).json()["attention"] == made.json()  # kept
     model.probs = [0.9, 0.025, 0.025, 0.025, 0.025]
-    assert scan(client, auth, seed=1).json()["attention"] is None
+    healthy = scan(client, auth, seed=1).json()
+    assert client.post(f"/scans/{healthy['id']}/attention", headers=auth).status_code == 409

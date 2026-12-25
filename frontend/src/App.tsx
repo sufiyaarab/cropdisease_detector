@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, RequireAccount, RequireSession } from "./auth/AuthContext";
 import { Layout } from "./components/Layout";
+import { AdminPage } from "./pages/AdminPage";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { OutbreaksPage } from "./pages/OutbreaksPage";
@@ -30,6 +31,7 @@ export function App() {
               <Route element={<RequireAccount />}>
                 <Route path="/plants" element={<PlantsPage />} />
                 <Route path="/plants/:id" element={<PlantPage />} />
+                <Route path="/admin" element={<AdminPage />} />
               </Route>
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />

@@ -33,6 +33,7 @@ npm run dev                      # http://localhost:5173
 
 Open http://localhost:5173 and tap **Log in as demo user** (`demo@example.com` / `demo-password`), or create your own account, then scan a leaf photo.
 Accounts and saved plants are wiped whenever the backend restarts; the demo account is recreated each time.
+For the admin page (plant requests, area alerts, treatment table), log in as `admin@example.com` / `admin-password`, or list your own sign-up emails in `ADMIN_EMAILS`.
 
 **Windows notes:** activate the environment with `.venv\Scripts\activate` instead of the `source` line. If `npm` is "not recognized", install Node.js LTS from nodejs.org and open a new terminal. http://localhost:8000 shows a 404 on purpose; use http://localhost:8000/docs.
 To test on a phone, run `npm run dev -- --host` and set `VITE_API_BASE_URL` and `ALLOWED_ORIGINS` to your laptop's network address.
@@ -49,7 +50,8 @@ cd frontend && npm test && npm run build
 | Folder | What it holds | Owner |
 | --- | --- | --- |
 | `frontend/` | React + TypeScript app (Vite). One file per screen in `src/pages/` | Frontend |
-| `backend/app/api/` | One file per flow: `auth`, `scans`, `plants`, `outbreaks` | Backend |
+| `backend/app/api/` | One file per flow: `auth`, `scans`, `plants`, `outbreaks`, `requests`, `admin` | Backend |
+| `backend/app/alerts/` | Area alert rule (ER-11): 5+ gardeners, same problem, same postal area, 14 days | Backend |
 | `backend/app/pipeline/` | Photo validation, model interface, diagnosis logic | Backend + ML |
 | `backend/app/treatment/` | Care plan engine and its data | Treatment |
 | `backend/app/store.py` | In-memory data store (to be replaced by Supabase) | Backend |
@@ -68,14 +70,17 @@ cd frontend && npm test && npm run build
 | "Is this a leaf?" check | Placeholder (counts green pixels) | Trained crop gate, then YOLOv8n detector (Tier 2) |
 | AI model | **Stub: gives made-up answers** | EfficientNet-B0 from Hugging Face Hub (`pipeline/model.py`) |
 | Confidence threshold (0.70) and "not sure" screen | Real | n/a |
-| Care plans | Draft text, practices only, not reviewed | Reviewed Ontario treatment table |
+| Care plans | Draft text, practices only. Each step is checked for a legal basis and a dated, signed-off source (E6); none are reviewed yet, so all show as drafts | Admins fill in sources and reviews on the admin page |
 | Severity estimate | Placeholder (counts brown and yellow pixels on the leaf) | Checked against hand-marked photos, then the leaf detector (Tier 2) |
 | Disease pictures | Drawings with draft captions | Licensed photos, credited, expert-checked stages |
 | Login and data storage | In memory, wiped on restart | Supabase Auth + Postgres + private storage |
-| Outbreak alerts | Sample data | Opt-in scan reports, admin reviewed |
+| Outbreak alerts | Real rule: opt-in scan reports become a pending alert, shown only after an admin approves it. Sample data still shown too while `OUTBREAK_SAMPLE_DATA=true` | Turn sample data off once real reports exist |
+| Requests for unsupported plants | Real: recorded from the scan page and from unsupported-crop scans, summarised for admins (ER-13) | n/a |
+| "AI focus" heatmap | Real, made only when the user taps it, so scans stay fast (E1) | Grad-CAM later |
 
 ## Rules of the road
 
 - The API shape lives in three places that must change together: `backend/app/schemas.py`, `frontend/src/api/types.ts`, `contracts/openapi.json` (regenerate with `scripts/export_openapi.sh`).
+- Settings for the new features (all optional): `ADMIN_EMAILS` (comma separated), `OUTBREAK_MIN_REPORTERS` (5), `OUTBREAK_WINDOW_DAYS` (14), `ALLOWABLE_LIST_VERSION` (blank, so no pesticide product can pass the legal check), `REVIEW_VALID_DAYS` (365), `ATTENTION_ON_DEMAND` (true).
 - Never commit keys. Copy `.env.example` to `.env` (backend) or `.env.local` (frontend).
 - The team plan for branches, reviews and milestones is in the "G24-1 GitHub base plan" doc.

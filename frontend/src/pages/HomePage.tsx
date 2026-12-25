@@ -3,7 +3,7 @@ import { useAuth } from "../auth/AuthContext";
 
 // The three flows from the user-flow diagram, one large button each.
 export function HomePage() {
-  const { isGuest } = useAuth();
+  const { isGuest, session } = useAuth();
   const location = useLocation();
 
   const flows = [
@@ -16,6 +16,9 @@ export function HomePage() {
         : "See your saved plants, their photo history and care plans.",
     },
     { to: "/outbreaks", title: "Local outbreaks", text: "See plant diseases reported near you, on a map and as a list." },
+    ...(session?.role === "admin"
+      ? [{ to: "/admin", title: "Admin", text: "Review plant requests, area alerts and the treatment table." }]
+      : []),
   ];
 
   return (

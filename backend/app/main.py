@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import errors
-from app.api import auth, outbreaks, plants, scans
+from app.api import admin, auth, outbreaks, plants, requests, scans
 from app.config import settings
 from app.deps import get_model
 
@@ -15,7 +15,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 errors.install(app)
-for module in (auth, scans, plants, outbreaks):
+for module in (auth, scans, plants, outbreaks, requests, admin):
     app.include_router(module.router)
 
 

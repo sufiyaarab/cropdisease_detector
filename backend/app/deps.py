@@ -51,3 +51,11 @@ def registered_user(authorization: str | None = Header(default=None)) -> dict:
     if user["is_guest"]:
         raise AppError(403, "account_required", "Create a free account or log in to save your plants.")
     return user
+
+
+def admin_user(authorization: str | None = Header(default=None)) -> dict:
+    """Only administrators (treatment table, plant requests, alert reviews)."""
+    user = current_user(authorization)
+    if user.get("role") != "admin":
+        raise AppError(403, "admins_only", "Only administrators can do this.")
+    return user

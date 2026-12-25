@@ -118,7 +118,10 @@ export function ScanPage() {
       <h1>{plantName ? `New photo for ${plantName}` : "Scan a plant"}</h1>
 
       {choosing || !crop ? (
-        <CropPicker value={crop} onPick={pick} />
+        <>
+          <CropPicker value={crop} onPick={pick} />
+          {!plantId && <RequestPlant />}
+        </>
       ) : (
         <section className="card picked-crop">
           <PlantIcon crop={crop} size={44} />
@@ -186,5 +189,46 @@ export function ScanPage() {
 
       {plantId && <Link className="link-btn center" to={`/plants/${plantId}`}>Cancel</Link>}
     </>
+  );
+}
+
+
+/** ER-13: lets the user ask for a plant we don't support yet. The request is summarised for administrators. */
+function RequestPlant() {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+
+  async function send() {
+    const clean = name.trim();
+    if (!clean) return;
+    setState("sending");
+    try {
+      await api.requestSupport("crop", clean);
+      setState("sent");
+    } catch {
+      setState("error");
+    }
+  }
+
+  if (state === "sent") return <p className="muted small" role="status">Thanks. We've noted that you'd like us to add {name.trim()}.</p>;
+  if (!open) {
+    return (
+      <p className="muted small">
+        Growing something else?{" "}
+        <button type="button" className="link-btn" onClick={() => setOpen(true)}>Tell us which plant</button>
+      </p>
+    );
+  }
+  return (
+    <div className="form">
+      <label htmlFor="request-plant">Which plant would you like us to add?</label>
+      <input id="request-plant" value={name} maxLength={60} placeholder="For example: pepper"
+        onChange={(e) => { setName(e.target.value); setState("idle"); }} />
+      {state === "error" && <p className="field-error">We could not send that. Please try again.</p>}
+      <button type="button" className="btn btn-secondary" disabled={!name.trim() || state === "sending"} onClick={send}>
+        {state === "sending" ? "Sending…" : "Send request"}
+      </button>
+    </div>
   );
 }

@@ -22,6 +22,10 @@ Each box in the user-flow diagram, and the files that implement it.
 | Local outbreaks | Check local outbreaks (enter postal code) | `OutbreaksPage.tsx` | `GET /outbreaks?postal_code=` | `api/outbreaks.py` |
 | Local outbreaks | View alerts (map and list: your area, nearby areas, prevention tips) | `OutbreaksPage.tsx`, `components/OutbreakMap.tsx` | same | same |
 | Local outbreaks | Share a result with local alerts (opt-in, accounts only) | `ResultPage.tsx` (`ShareCard`) | `POST /scans/{id}/share` | `api/scans.py`, `store.add_report` |
+| Local outbreaks | Admin reviews proposed alerts (5+ people, same problem and area, 14 days) | `AdminPage.tsx` | `GET /admin/alerts`, `POST /admin/alerts/{id}` | `api/admin.py`, `alerts/rule.py` |
+| Disease detection | Ask for a plant we don't support yet | `ScanPage.tsx` (`RequestPlant`) | `POST /requests` | `api/requests.py` |
+| Disease detection | "AI focus" heatmap, made when tapped | `DiseaseVisuals.tsx` (`SpotPhoto`) | `POST /scans/{id}/attention` | `api/scans.py` |
+| Admin | Plant request summary, treatment table checks and edits | `AdminPage.tsx` | `GET /admin/requests`, `GET/PUT /admin/treatments/{label}`, `GET /admin/treatments/log` | `api/admin.py`, `treatment/table.py` |
 
 Taken from the second flow diagram:
 

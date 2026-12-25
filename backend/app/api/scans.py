@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, File, Form, UploadFile
 from fastapi.responses import Response
 
 from app.api.outbreaks import postal_prefix
+from app.api.requests import normalise
 from app.config import settings
 from app.deps import current_user, get_model, get_store, registered_user
 from app.errors import AppError
@@ -14,7 +15,7 @@ from app.pipeline.diagnose import diagnose
 from app.pipeline.explain import occlusion_map
 from app.pipeline.model import Classifier
 from app.pipeline.severity import estimate, level_for
-from app.pipeline.validate import check_photo, to_stored_jpeg
+from app.pipeline.validate import check_photo, decode_stored, to_stored_jpeg
 from app.schemas import Attention, Crop, PhotoIssue, ScanResult, Severity, ShareRequest, SpotBox
 from app.store import Store
 from app.treatment.engine import build_care_plan
@@ -35,7 +36,11 @@ async def create_scan(
 ) -> ScanResult:
     # 1. Validate the request itself.
     if crop not in CROPS:
-        raise AppError(422, "unsupported_crop", f"We support {', '.join(CROPS)} for now.")
+        # ER-13: remember what people try to scan, so future updates add the plants asked for most.
+        name = normalise(crop)[:60]
+        if name:
+            store.add_request(user["id"], "crop", name, source="scan")
+        raise AppError(422, "unsupported_crop", "We can't check that plant yet. We've noted the request.")
     if not 1 <= len(photos) <= settings.max_photos:
         raise AppError(422, "wrong_photo_count", f"Send between 1 and {settings.max_photos} photos.")
     if plant_id is not None:
@@ -79,11 +84,9 @@ async def create_scan(
         result.care_plan = build_care_plan(found.top.label)
         result.visuals = get_visuals(found.top.label)
         result.severity = estimate_severity(images, has_disease=found.top.category != "healthy")
-        if settings.show_attention and found.top.category != "healthy":
-            index = result.severity.photo_index
-            class_index = [c.label for c in classes_for(crop)].index(found.top.label)
-            grid = occlusion_map(model, images[index], crop, class_index)
-            result.attention = Attention(photo_index=index, grid=grid)
+        # E1: the heatmap (49 extra model runs) is made on demand by POST /scans/{id}/attention.
+        if settings.show_attention and not settings.attention_on_demand and found.top.category != "healthy":
+            result.attention = attention_for(model, images, result)
 
     # 5. Link to a saved plant and flag a change in condition.
     if plant_id is not None:
@@ -94,6 +97,13 @@ async def create_scan(
 
     store.save_scan(user["id"], result, [to_stored_jpeg(img) for img in images])
     return result
+
+
+def attention_for(model: Classifier, images: list, result: ScanResult) -> Attention:
+    """Occlusion heatmap on the photo with the most spots (49 extra model runs)."""
+    index = result.severity.photo_index
+    class_index = [c.label for c in classes_for(result.crop)].index(result.top.label)
+    return Attention(photo_index=index, grid=occlusion_map(model, images[index], result.crop, class_index))
 
 
 def estimate_severity(images: list, has_disease: bool) -> Severity:
@@ -144,3 +154,18 @@ def share_scan(
     store.add_report(user["id"], result.id, result.crop, result.top.label, prefix)
     result.shared_postal_prefix = prefix
     return result
+
+
+@router.post("/{scan_id}/attention", response_model=Attention)
+def make_attention(scan_id: str, user: dict = Depends(current_user), store: Store = Depends(get_store),
+                   model: Classifier = Depends(get_model)) -> Attention:
+    """"AI focus" on demand (E1): the heatmap is the slowest step, so it runs only when the user asks for it."""
+    scan = store.get_scan(user["id"], scan_id)
+    if scan is None:
+        raise AppError(404, "scan_not_found", "We could not find that scan.")
+    result: ScanResult = scan["result"]
+    if not settings.show_attention or result.status != "diagnosed" or result.top.category == "healthy":
+        raise AppError(409, "no_attention", "AI focus is only available for a diagnosed problem.")
+    if result.attention is None:
+        result.attention = attention_for(model, [decode_stored(p) for p in scan["photos"]], result)
+    return result.attention

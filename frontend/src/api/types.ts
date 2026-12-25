@@ -18,6 +18,7 @@ export interface Session {
   email: string;
   /** Guests can scan and check outbreaks, but need an account to save plants. */
   is_guest: boolean;
+  role?: "gardener" | "admin";
 }
 
 export interface PhotoIssue {
@@ -48,6 +49,7 @@ export interface CarePlan {
   steps: CareStep[];
   review_status: "draft" | "reviewed";
   disclaimer: string;
+  version: number;
 }
 
 export type SeverityLevel = "none" | "mild" | "moderate" | "severe";
@@ -155,4 +157,73 @@ export interface OutbreakResponse {
   alerts: OutbreakAlert[];
   /** true when any alert shown is a sample. */
   is_sample_data: boolean;
+}
+
+// Unsupported crop or condition requests (ER-13)
+export interface SupportRequest {
+  id: string;
+  kind: "crop" | "condition";
+  name: string;
+  created_at: string;
+}
+
+export interface RequestSummaryRow {
+  kind: "crop" | "condition";
+  name: string;
+  requests: number;
+  users: number;
+  first_at: string;
+  last_at: string;
+}
+
+export interface RequestSummary {
+  total: number;
+  rows: RequestSummaryRow[];
+}
+
+// Treatment table review (ER-05, E6)
+export interface StepCheck {
+  title: string;
+  kind: "practice" | "product";
+  legal_ok: boolean;
+  suitable_ok: boolean;
+  problems: string[];
+}
+
+export interface TreatmentEntryCheck {
+  label: string;
+  version: number;
+  steps: StepCheck[];
+  passing: number;
+  total: number;
+}
+
+export interface TreatmentReport {
+  allowable_list_version: string;
+  steps_total: number;
+  steps_passing: number;
+  pass_rate: number;
+  labels_with_plan: number;
+  labels_total: number;
+  entries: TreatmentEntryCheck[];
+}
+
+export interface TreatmentChange {
+  label: string;
+  version: number;
+  changed_by: string;
+  changed_at: string;
+}
+
+// Area alerts waiting for review (ER-11, E14)
+export interface AlertReview {
+  id: string;
+  crop: Crop;
+  label: string;
+  display_name: string;
+  postal_prefix: string;
+  users: number;
+  first_report: string;
+  last_report: string;
+  status: "pending" | "approved" | "dismissed";
 }

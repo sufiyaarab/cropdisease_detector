@@ -234,3 +234,12 @@ legend + * { clear: both; }
 .badge-sample { background: var(--line); color: var(--ink); }
 /* Keep the bottom tabs above the map's layers when scrolling. */
 .tabbar { z-index: 1000; }
+
+/* Admin page */
+.admin-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.admin-table th, .admin-table td { text-align: left; padding: 0.5rem 0.4rem; border-bottom: 1px solid #e3e8e1; vertical-align: top; }
+.admin-table td.num, .admin-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.table-scroll { overflow-x: auto; }
+.pass { color: var(--green-dark); font-weight: 600; }
+.fail { color: #b3261e; font-weight: 600; }
+.json-edit { width: 100%; min-height: 16rem; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85rem; }

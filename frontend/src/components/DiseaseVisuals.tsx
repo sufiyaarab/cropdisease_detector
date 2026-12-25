@@ -2,6 +2,7 @@
 // example pictures of the disease, and the stage strip.
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { api, ApiError } from "../api/client";
 import type { Attention, DiseaseVisuals, Severity, SeverityLevel } from "../api/types";
 import { LEVEL_ADVICE, LEVEL_NAME, LEVELS, stageIndex } from "../lib/severity";
 import { LeafDrawing, LesionCloseup, PlantDrawing } from "./LeafDrawing";
@@ -13,11 +14,31 @@ type PhotoView = "spots" | "attention" | "photo";
  * The user's photo with two overlays: dashed circles where spots were found, and
  * a heatmap of where the AI looked (the squares that changed its answer most).
  */
-export function SpotPhoto({ scanId, severity, attention }: { scanId: string; severity: Severity; attention: Attention | null }) {
+export function SpotPhoto({ scanId, severity, attention: initial, canExplain = false }: {
+  scanId: string; severity: Severity; attention: Attention | null; canExplain?: boolean;
+}) {
   const url = useScanPhotoUrl(scanId, severity.photo_index);
   const [view, setView] = useState<PhotoView>("spots");
+  // E1: the heatmap is made only when asked for, because it is the slowest part of a scan.
+  const [attention, setAttention] = useState<Attention | null>(initial);
+  const [loadingFocus, setLoadingFocus] = useState(false);
+  const [focusError, setFocusError] = useState<string | null>(null);
   const count = severity.spots.length;
-  const views: [PhotoView, string][] = [["spots", "Spots"], ...(attention ? [["attention", "AI focus"] as [PhotoView, string]] : []), ["photo", "Plain photo"]];
+  const views: [PhotoView, string][] = [["spots", "Spots"], ...((attention || canExplain) ? [["attention", "AI focus"] as [PhotoView, string]] : []), ["photo", "Plain photo"]];
+
+  async function choose(v: PhotoView) {
+    setView(v);
+    if (v !== "attention" || attention || loadingFocus) return;
+    setLoadingFocus(true);
+    setFocusError(null);
+    try {
+      setAttention(await api.makeAttention(scanId));
+    } catch (e) {
+      setFocusError(e instanceof ApiError ? e.message : "We could not make the AI focus view. Please try again.");
+    } finally {
+      setLoadingFocus(false);
+    }
+  }
   return (
     <section className="card spot-photo">
       <div className="spot-frame">
@@ -34,14 +55,16 @@ export function SpotPhoto({ scanId, severity, attention }: { scanId: string; sev
       </div>
       <div className="view-switch" role="group" aria-label="What to show on the photo">
         {views.map(([v, name]) => (
-          <button key={v} type="button" className={`choice${view === v ? " selected" : ""}`} aria-pressed={view === v} onClick={() => setView(v)}>{name}</button>
+          <button key={v} type="button" className={`choice${view === v ? " selected" : ""}`} aria-pressed={view === v} onClick={() => choose(v)}>{name}</button>
         ))}
       </div>
       <div className="spot-bar small">
         {view === "spots" && (count > 0
           ? <><span className="spot-key" aria-hidden="true" /><span>{count === 1 ? "1 spotted area found" : `${count} spotted areas found`}</span></>
           : <span className="muted">No clear spots found in the photo.</span>)}
-        {view === "attention" && (
+        {view === "attention" && loadingFocus && <span className="muted" aria-live="polite">Working out where the AI looked…</span>}
+        {view === "attention" && focusError && <span className="field-error" role="alert">{focusError}</span>}
+        {view === "attention" && attention && (
           <div className="stack-xs grow">
             <div className="heat-legend" aria-hidden="true"><span>Less</span><span className="heat-scale" /><span>More</span></div>
             <span className="muted">Stronger colour = parts of the photo that mattered most for the answer. It shows what the AI used, not how much of the leaf is damaged.</span>
