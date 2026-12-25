@@ -166,6 +166,14 @@ const ICONS: Record<Crop, ReactNode> = {
       ))}
     </>
   ),
+  aloe: (
+    <>
+      <Pot />
+      <path d="M22 34 C15 29 10 22 7 12 C15 17 21 25 25 34 Z" fill={LEAF_DARK} />
+      <path d="M26 34 C33 29 38 22 41 12 C33 17 27 25 23 34 Z" fill={LEAF_DARK} />
+      <path d="M20 34 C17 24 19 13 24 4 C29 13 31 24 28 34 Z" fill={LEAF} />
+    </>
+  ),
   succulent: (
     <>
       <Pot />

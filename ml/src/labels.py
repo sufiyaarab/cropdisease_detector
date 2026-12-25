@@ -2,9 +2,9 @@
 
 Heads of the model (configs/classes.json):
   plant    which plant is in the photo (every photo with a known plant)
-  <crop>   one disease head per crop that has disease data (tomato, apple, corn, wheat, barley, soybean)
+  <crop>   one disease head per crop that has disease data (tomato, apple, corn, wheat, barley, soybean, snake_plant, aloe)
   general  symptom head (healthy, leaf spot, rust, mildew, ...) for every plant, trained on every photo
-           whose symptom is known. Plants without their own disease head (oats, canola, house plants)
+           whose symptom is known. Plants without their own disease head (oats, canola, most house plants)
            are diagnosed with this head only.
 
 A training photo lives in data/<folder>/, and the folder name says what is known about it:

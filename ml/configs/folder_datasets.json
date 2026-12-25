@@ -11,7 +11,8 @@
     "label_from: 'filename' when there are no class folders and the class is in the file name (BrownRust1018.png).",
     "include / exclude: keep only image paths containing one of include, drop paths containing one of exclude.",
     "max_per_class: cap per data folder (photos are picked the same way every run).",
-    "Run with --list first: it prints each dataset's class folders and where they would go. Then fix class_map."
+    "Run with --list first: it prints each dataset's class folders and where they would go. Then fix class_map.",
+    "folders (mendeley, optional): only these folders of the dataset, for datasets that keep their files in folders."
   ],
   "datasets": [
     {
@@ -98,23 +99,19 @@
       "fetch": {
         "type": "mendeley",
         "id": "6fhphxg297",
-        "version": 2,
-        "files": [
-          "*.zip",
-          "*.rar"
-        ]
+        "version": 2
       },
       "class_map": {
         "healthy": "soybean_healthy",
         "bacterialblight": "soybean_bacterial_blight",
         "cercospora": "soybean_cercospora_leaf_blight",
-        "suddendeath": "soybean__yellowing",
-        "sds": "soybean__yellowing",
-        "rust": "soybean__rust"
+        "suddendeath": "soybean_sudden_death_syndrome",
+        "sds": "soybean_sudden_death_syndrome",
+        "rust": "soybean_rust"
       },
       "match": "contains",
       "max_per_class": 1500,
-      "note": "If the automatic download gets nothing: open https://data.mendeley.com/datasets/6fhphxg297/2, 'Download All', put the zip in <raw>/soymend/."
+      "note": "About 100 photos per class. The files sit in folders on Mendeley; prepare_folder_datasets.py walks them."
     },
     {
       "name": "ASDID: Auburn soybean disease image dataset (Zenodo 7304859). Field + detached leaves, ~10k photos, 43 GB in total.",
@@ -125,8 +122,10 @@
       "fetch": {
         "type": "zenodo",
         "record": "7304859",
-        "files": ["downey_mildew.zip", 
-                  "frogeye.zip"]
+        "files": [
+          "downey_mildew.zip",
+          "frogeye.zip"
+        ]
       },
       "class_map": {
         "healthy": "soybean_healthy",
@@ -141,6 +140,99 @@
         "unused"
       ],
       "max_per_class": 1200
+    },
+    {
+      "name": "MH-SoyaHealthVision (Mendeley hkbgh5s3b7, CC BY 4.0). Field leaf photos, Maharashtra, India.",
+      "note": "Photos per class: rust 852, mosaic 707, caterpillar 582, brown spot 268, healthy 204, frogeye 169. About 6 GB. The drone photos are not used. Many photos were taken seconds apart, so near-copies can land in both train and test: read its scores as optimistic.",
+      "tag": "soyhealth",
+      "enabled": true,
+      "field": true,
+      "fetch": {
+        "type": "mendeley",
+        "id": "hkbgh5s3b7",
+        "version": 1,
+        "folders": [
+          "Soyabean_Leaf_Image_Dataset"
+        ],
+        "files": [
+          "*.zip"
+        ]
+      },
+      "class_map": {
+        "healthy": "soybean_healthy",
+        "frogleafeye": "soybean_frogeye_leaf_spot",
+        "mosaic": "soybean_mosaic_virus",
+        "rust": "soybean_rust",
+        "brownspot": "soybean_septoria_brown_spot",
+        "caterpillar": "soybean__pest_damage"
+      },
+      "match": "contains",
+      "max_per_class": 1500
+    },
+    {
+      "name": "Aloe Vera Leaf Disease Detection (Mendeley 7w6t4zx33n, CC BY 4.0). Rust, anthracnose, leaf spot, healthy.",
+      "note": "Photos per class: rust 210, anthracnose 500, leaf spot 500, healthy 780, sunburn 510. One 1.7 GB .rar; its folder names were not checked, so run --list first. Sunburn is left out on purpose: it is a care problem, not a disease, and must not go to aloe_healthy.",
+      "tag": "aloeleaf",
+      "enabled": true,
+      "field": true,
+      "fetch": {
+        "type": "mendeley",
+        "id": "7w6t4zx33n",
+        "version": 1,
+        "files": [
+          "*.rar"
+        ]
+      },
+      "class_map": {
+        "rust": "aloe_rust",
+        "anthracnose": "aloe_anthracnose",
+        "leafspot": "aloe_leaf_spot",
+        "healthy": "aloe_healthy",
+        "sunburn": null
+      },
+      "match": "contains",
+      "max_per_class": 1500
+    },
+    {
+      "name": "Aloe Vera Diseases (Mendeley cksmdjw8gy, CC BY 4.0). Fresh, rust, rot. Original photos only.",
+      "note": "Photos per class: fresh 630, rust 869, rot 838. 4 GB zip. The augmented and background-removed copies are skipped. All rot photos come from this one dataset, so rot has no second source to check against.",
+      "tag": "aloerot",
+      "enabled": true,
+      "field": true,
+      "fetch": {
+        "type": "mendeley",
+        "id": "cksmdjw8gy",
+        "version": 2,
+        "files": [
+          "*.zip"
+        ]
+      },
+      "class_map": {
+        "fresh": "aloe_healthy",
+        "rust": "aloe_rust",
+        "rot": "aloe_rot"
+      },
+      "match": "contains",
+      "include": [
+        "original alo"
+      ],
+      "exclude": [
+        "augmented",
+        "background removed"
+      ],
+      "max_per_class": 1500
+    },
+    {
+      "name": "Oilseed rape field leaves with one named disease per photo (INRAE, doi 10.57745/OKUEDY and 10.57745/R3HZOQ).",
+      "note": "NOT READY. The site is closed for maintenance until 2027-01-04, so classes, photo counts and licence are not checked. When it reopens: read the 00_Contents table, then add a canola disease head and fill class_map.",
+      "tag": "inraeosr",
+      "enabled": false,
+      "field": true,
+      "fetch": {
+        "type": "manual",
+        "url": "https://entrepot.recherche.data.gouv.fr/dataset.xhtml?persistentId=doi:10.57745/OKUEDY"
+      },
+      "class_map": {}
     },
     {
       "name": "CD&S corn disease dataset (Ahmad et al. 2021, Purdue). Field photos: northern leaf blight, gray leaf spot, northern leaf spot.",
@@ -168,7 +260,7 @@
     },
     {
       "name": "Indoor plant disease images (Opu, Islam et al. 2026, Mendeley 7wbstnfpjy). Snake plant, money plant (pothos), spider plant. Raw photos only.",
-      "note": "'Money Plant' here is pothos (Epipremnum aureum), NOT the money tree (Pachira), so it goes to other_plant.",
+      "note": "'Money Plant' here is pothos (Epipremnum aureum), NOT the money tree (Pachira), so it goes to other_plant. Small: 81 to 93 photos per class, so snake plant scores rest on about 13 test photos per class.",
       "tag": "indoorpd",
       "enabled": true,
       "field": true,
@@ -181,9 +273,9 @@
         ]
       },
       "class_map": {
-        "snakeplantanthracnose": "snake_plant__leaf_spot",
-        "snakeplanthealthy": "snake_plant__healthy",
-        "snakeplantleafwithering": "snake_plant__wilting_browning",
+        "snakeplantanthracnose": "snake_plant_anthracnose",
+        "snakeplanthealthy": "snake_plant_healthy",
+        "snakeplantleafwithering": "snake_plant_leaf_withering",
         "moneyplantbacterialwiltdisease": "other_plant__wilting_browning",
         "moneyplanthealthy": "other_plant__healthy",
         "moneyplantmanganesetoxicity": "other_plant__yellowing",
@@ -210,7 +302,7 @@
         "sansevi": "snake_plant",
         "rattlesnake": "rattlesnake_plant",
         "calathealancifolia": "rattlesnake_plant",
-        "aloe": "succulent",
+        "aloe": "aloe",
         "jadeplant": "succulent",
         "crassula": "succulent",
         "echeveria": "succulent",

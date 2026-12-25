@@ -32,7 +32,8 @@ def test_every_label_has_a_care_plan():
 
 
 def test_routing():
-    assert head_for("wheat") == "wheat" and head_for("oats") == GENERAL and head_for("snake_plant") == GENERAL
+    assert head_for("wheat") == "wheat" and head_for("oats") == GENERAL and head_for("succulent") == GENERAL
+    assert head_for("snake_plant") == "snake_plant" and head_for("aloe") == "aloe"
     assert all(items[0].category == "healthy" for items in CLASSES.values())
 
 

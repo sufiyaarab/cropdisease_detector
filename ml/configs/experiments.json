@@ -2,7 +2,7 @@
   "_help": [
     "Runs for compare_datasets.py. Each run trains every head on a frozen backbone, so only the data and the loss change.",
     "sources: file-name tags. plantvillage, fieldplant, plantdoc, pp2021 (Plant Pathology 2021), and the folder datasets",
-    "(jicwheat, etwheat, barleyet, soymend, asdid, cds, indoorpd, hps) plus inat (iNaturalist). A run whose sources aren't",
+    "(jicwheat, etwheat, barleyet, soymend, soyhealth, asdid, cds, indoorpd, aloeleaf, aloerot, hps) plus inat (iNaturalist). A run whose sources aren't",
     "in your data folder is skipped. field_weight = lambda, miss_penalty = beta, focal_gamma = gamma.",
     "Optional per run: weight_decay (AdamW, default 1e-4) and lr_heads (default 1e-3).",
     "Part A changes only the data (plain loss). Part B changes only the loss (all data).",
@@ -11,9 +11,9 @@
   "runs": [
     {"name": "A1 v0.2 data (PV + FieldPlant + PlantDoc)", "sources": ["plantvillage", "fieldplant", "plantdoc"], "field_weight": 1, "miss_penalty": 0, "focal_gamma": 0},
     {"name": "A2 A1 + Plant Pathology 2021", "sources": ["plantvillage", "fieldplant", "plantdoc", "pp2021"], "field_weight": 1, "miss_penalty": 0, "focal_gamma": 0},
-    {"name": "A3 A1 + new crop datasets", "sources": ["plantvillage", "fieldplant", "plantdoc", "jicwheat", "etwheat", "barleyet", "soymend", "asdid", "cds", "inat"], "field_weight": 1, "miss_penalty": 0, "focal_gamma": 0},
+    {"name": "A3 A1 + new crop datasets", "sources": ["plantvillage", "fieldplant", "plantdoc", "jicwheat", "etwheat", "barleyet", "soymend", "soyhealth", "asdid", "cds", "inat"], "field_weight": 1, "miss_penalty": 0, "focal_gamma": 0},
     {"name": "A4 A3 + house plants (all data)", "sources": "all", "field_weight": 1, "miss_penalty": 0, "focal_gamma": 0},
-    {"name": "A5 all except PlantVillage", "sources": ["fieldplant", "plantdoc", "pp2021", "jicwheat", "etwheat", "barleyet", "soymend", "asdid", "cds", "indoorpd", "hps", "inat"], "field_weight": 1, "miss_penalty": 0, "focal_gamma": 0},
+    {"name": "A5 all except PlantVillage", "sources": ["fieldplant", "plantdoc", "pp2021", "jicwheat", "etwheat", "barleyet", "soymend", "soyhealth", "asdid", "cds", "indoorpd", "aloeleaf", "aloerot", "hps", "inat"], "field_weight": 1, "miss_penalty": 0, "focal_gamma": 0},
     {"name": "B1 All data, field weight 3", "sources": "all", "field_weight": 3, "miss_penalty": 0, "focal_gamma": 0},
     {"name": "B2 All data, miss penalty 1", "sources": "all", "field_weight": 1, "miss_penalty": 1, "focal_gamma": 0},
     {"name": "B3 All data, focal 2", "sources": "all", "field_weight": 1, "miss_penalty": 0, "focal_gamma": 2},

@@ -13,7 +13,7 @@
     {"taxon": "Goeppertia insignis", "folder": "rattlesnake_plant", "max": 500},
     {"taxon": "Crassula ovata", "folder": "succulent", "max": 200},
     {"taxon": "Echeveria", "folder": "succulent", "max": 200},
-    {"taxon": "Aloe vera", "folder": "succulent", "max": 200},
+    {"taxon": "Aloe vera", "folder": "aloe", "max": 200},
     {"taxon": "Haworthiopsis attenuata", "folder": "succulent", "max": 150},
     {"taxon": "Triticum aestivum", "folder": "wheat", "max": 800},
     {"taxon": "Hordeum vulgare", "folder": "barley", "max": 800},

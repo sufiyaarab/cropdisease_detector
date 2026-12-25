@@ -4,7 +4,7 @@
 // Must match Crop in backend/app/schemas.py.
 export type Crop =
   | "tomato" | "apple" | "corn" | "wheat" | "barley" | "soybean"
-  | "oats" | "canola" | "money_tree" | "snake_plant" | "rattlesnake_plant" | "succulent";
+  | "snake_plant" | "aloe" | "oats" | "canola" | "money_tree" | "rattlesnake_plant" | "succulent";
 
 /** Crops with leaf drawings (disease pictures). Other crops get results without pictures for now. */
 export type DrawnLeaf = "tomato" | "apple" | "corn";

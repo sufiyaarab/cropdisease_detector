@@ -9,7 +9,8 @@
   ],
   "plant": [
     "tomato", "apple", "corn", "wheat", "barley", "soybean",
-    "oats", "canola", "money_tree", "snake_plant", "rattlesnake_plant", "succulent",
+    "snake_plant", "aloe",
+    "oats", "canola", "money_tree", "rattlesnake_plant", "succulent",
     "other_plant"
   ],
   "disease": {
@@ -18,9 +19,12 @@
     "corn": ["corn_healthy", "corn_northern_leaf_blight", "corn_common_rust", "corn_gray_leaf_spot"],
     "wheat": ["wheat_healthy", "wheat_stripe_rust", "wheat_leaf_rust", "wheat_septoria", "wheat_powdery_mildew"],
     "barley": ["barley_healthy", "barley_net_blotch", "barley_scald"],
-    "soybean": ["soybean_healthy", "soybean_bacterial_blight", "soybean_cercospora_leaf_blight", "soybean_downy_mildew", "soybean_frogeye_leaf_spot"]
+    "soybean": ["soybean_healthy", "soybean_bacterial_blight", "soybean_cercospora_leaf_blight", "soybean_downy_mildew", "soybean_frogeye_leaf_spot",
+                "soybean_rust", "soybean_septoria_brown_spot", "soybean_mosaic_virus", "soybean_sudden_death_syndrome"],
+    "snake_plant": ["snake_plant_healthy", "snake_plant_anthracnose", "snake_plant_leaf_withering"],
+    "aloe": ["aloe_healthy", "aloe_rust", "aloe_anthracnose", "aloe_leaf_spot", "aloe_rot"]
   },
-  "general_only": ["oats", "canola", "money_tree", "snake_plant", "rattlesnake_plant", "succulent"],
+  "general_only": ["oats", "canola", "money_tree", "rattlesnake_plant", "succulent"],
   "general": [
     "symptom_healthy", "symptom_leaf_spot", "symptom_rust", "symptom_mildew", "symptom_blight",
     "symptom_virus", "symptom_pest_damage", "symptom_yellowing", "symptom_wilting_browning"
@@ -51,6 +55,18 @@
     "soybean_bacterial_blight": "symptom_leaf_spot",
     "soybean_cercospora_leaf_blight": "symptom_blight",
     "soybean_downy_mildew": "symptom_mildew",
-    "soybean_frogeye_leaf_spot": "symptom_leaf_spot"
+    "soybean_frogeye_leaf_spot": "symptom_leaf_spot",
+    "soybean_rust": "symptom_rust",
+    "soybean_septoria_brown_spot": "symptom_leaf_spot",
+    "soybean_mosaic_virus": "symptom_virus",
+    "soybean_sudden_death_syndrome": "symptom_yellowing",
+    "snake_plant_healthy": "symptom_healthy",
+    "snake_plant_anthracnose": "symptom_leaf_spot",
+    "snake_plant_leaf_withering": "symptom_wilting_browning",
+    "aloe_healthy": "symptom_healthy",
+    "aloe_rust": "symptom_rust",
+    "aloe_anthracnose": "symptom_leaf_spot",
+    "aloe_leaf_spot": "symptom_leaf_spot",
+    "aloe_rot": "symptom_wilting_browning"
   }
 }

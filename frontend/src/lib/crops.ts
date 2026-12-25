@@ -18,12 +18,13 @@ export const CROP_OPTIONS: CropOption[] = [
   { value: "wheat", label: "Wheat", group: "crop", symptomsOnly: false },
   { value: "barley", label: "Barley", group: "crop", symptomsOnly: false },
   { value: "soybean", label: "Soybean", group: "crop", symptomsOnly: false, aliases: ["soy", "soya"] },
+  { value: "snake_plant", label: "Snake plant", group: "house", symptomsOnly: false, aliases: ["sansevieria", "dracaena"] },
+  { value: "aloe", label: "Aloe vera", group: "house", symptomsOnly: false },
   { value: "oats", label: "Oats", group: "crop", symptomsOnly: true, aliases: ["oat"] },
   { value: "canola", label: "Canola", group: "crop", symptomsOnly: true, aliases: ["rapeseed"] },
   { value: "money_tree", label: "Money tree", group: "house", symptomsOnly: true, aliases: ["pachira"] },
-  { value: "snake_plant", label: "Snake plant", group: "house", symptomsOnly: true, aliases: ["sansevieria", "dracaena"] },
   { value: "rattlesnake_plant", label: "Rattlesnake plant", group: "house", symptomsOnly: true, aliases: ["calathea", "goeppertia", "prayer plant"] },
-  { value: "succulent", label: "Succulent", group: "house", symptomsOnly: true, aliases: ["echeveria", "jade", "aloe", "cactus"] },
+  { value: "succulent", label: "Succulent", group: "house", symptomsOnly: true, aliases: ["echeveria", "jade", "cactus"] },
 ];
 
 const BY_VALUE = new Map(CROP_OPTIONS.map((c) => [c.value, c]));

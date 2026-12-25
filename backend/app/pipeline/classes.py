@@ -48,6 +48,22 @@ CLASSES: dict[str, list[ClassInfo]] = {
         ClassInfo("soybean_cercospora_leaf_blight", "Cercospora leaf blight", "disease"),
         ClassInfo("soybean_downy_mildew", "Downy mildew", "disease"),
         ClassInfo("soybean_frogeye_leaf_spot", "Frogeye leaf spot", "disease"),
+        ClassInfo("soybean_rust", "Soybean rust", "disease"),
+        ClassInfo("soybean_septoria_brown_spot", "Septoria brown spot", "disease"),
+        ClassInfo("soybean_mosaic_virus", "Soybean mosaic virus", "disease"),
+        ClassInfo("soybean_sudden_death_syndrome", "Sudden death syndrome", "disease"),
+    ],
+    "snake_plant": [
+        ClassInfo("snake_plant_healthy", "Healthy snake plant leaf", "healthy"),
+        ClassInfo("snake_plant_anthracnose", "Anthracnose", "disease"),
+        ClassInfo("snake_plant_leaf_withering", "Leaf withering (rot or water stress)", "disease"),
+    ],
+    "aloe": [
+        ClassInfo("aloe_healthy", "Healthy aloe leaf", "healthy"),
+        ClassInfo("aloe_rust", "Aloe rust", "disease"),
+        ClassInfo("aloe_anthracnose", "Anthracnose", "disease"),
+        ClassInfo("aloe_leaf_spot", "Leaf spot", "disease"),
+        ClassInfo("aloe_rot", "Leaf rot", "disease"),
     ],
     GENERAL: [
         ClassInfo("symptom_healthy", "Looks healthy", "healthy"),
@@ -63,7 +79,7 @@ CLASSES: dict[str, list[ClassInfo]] = {
 }
 
 # Plants diagnosed by the general symptom head only (no disease head of their own yet).
-GENERAL_ONLY: list[str] = ["oats", "canola", "money_tree", "snake_plant", "rattlesnake_plant", "succulent"]
+GENERAL_ONLY: list[str] = ["oats", "canola", "money_tree", "rattlesnake_plant", "succulent"]
 
 # Every plant the user can pick, in the plant head's order. "other_plant" = a plant the app doesn't support.
 CROPS: list[str] = [c for c in CLASSES if c != GENERAL] + GENERAL_ONLY

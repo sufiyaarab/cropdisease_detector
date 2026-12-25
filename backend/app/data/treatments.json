@@ -1505,5 +1505,425 @@
         "draft_note": "General plant care practice. Draft: check against OMAFRA guidance before release."
       }
     ]
+  },
+  "soybean_rust": {
+    "summary": "A fungal rust with tiny tan to reddish-brown raised spots, mostly on the underside of lower leaves.",
+    "steps": [
+      {
+        "title": "Scout the field",
+        "detail": "Walk the field in a W pattern and check leaves on 20 or more plants to see how far it has spread.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General field crop practice. Draft: check against OMAFRA field crop guidance before release."
+      },
+      {
+        "title": "Report it",
+        "detail": "Soybean rust is unusual in Ontario. Send a sample to a plant diagnostic lab or your crop advisor to confirm it before acting.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General field crop practice. Draft: check against OMAFRA field crop guidance before release."
+      },
+      {
+        "title": "Talk to an agronomist",
+        "detail": "Field crop decisions (resistant varieties, timing) depend on your area and crop stage. Ask a local crop advisor or OMAFRA's Agricultural Information Contact Centre.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General field crop practice. Draft: check against OMAFRA field crop guidance before release."
+      }
+    ]
+  },
+  "soybean_septoria_brown_spot": {
+    "summary": "A fungal leaf spot with small brown spots and yellowing, starting on the lowest leaves.",
+    "steps": [
+      {
+        "title": "Scout the field",
+        "detail": "Walk the field in a W pattern and check leaves on 20 or more plants to see how far it has spread.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General field crop practice. Draft: check against OMAFRA field crop guidance before release."
+      },
+      {
+        "title": "Rotate crops",
+        "detail": "Do not plant the same crop in the field next year. Most leaf diseases survive on old crop residue.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General field crop practice. Draft: check against OMAFRA field crop guidance before release."
+      },
+      {
+        "title": "Choose resistant varieties",
+        "detail": "Next season, pick a variety rated resistant to this disease for your region.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General field crop practice. Draft: check against OMAFRA field crop guidance before release."
+      }
+    ]
+  },
+  "soybean_mosaic_virus": {
+    "summary": "A virus spread by aphids and infected seed: light and dark green patches, with puckered or curled leaves.",
+    "steps": [
+      {
+        "title": "Scout the field",
+        "detail": "Walk the field in a W pattern and check leaves on 20 or more plants to see how far it has spread.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General field crop practice. Draft: check against OMAFRA field crop guidance before release."
+      },
+      {
+        "title": "Use clean seed",
+        "detail": "Do not save seed from affected plants. Plant certified, disease-free seed next season.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General field crop practice. Draft: check against OMAFRA field crop guidance before release."
+      },
+      {
+        "title": "Choose resistant varieties",
+        "detail": "Next season, pick a variety rated resistant to this disease for your region.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General field crop practice. Draft: check against OMAFRA field crop guidance before release."
+      }
+    ]
+  },
+  "soybean_sudden_death_syndrome": {
+    "summary": "A soil fungus that attacks the roots: yellow then brown patches between the leaf veins, which stay green.",
+    "steps": [
+      {
+        "title": "Scout the field",
+        "detail": "Walk the field in a W pattern and check leaves on 20 or more plants to see how far it has spread.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General field crop practice. Draft: check against OMAFRA field crop guidance before release."
+      },
+      {
+        "title": "Improve drainage",
+        "detail": "The disease is worse in cool, wet, compacted soil. Fix drainage and compaction before the next soybean crop.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General field crop practice. Draft: check against OMAFRA field crop guidance before release."
+      },
+      {
+        "title": "Choose resistant varieties",
+        "detail": "Next season, pick a variety rated resistant to this disease for your region.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General field crop practice. Draft: check against OMAFRA field crop guidance before release."
+      }
+    ]
+  },
+  "snake_plant_healthy": {
+    "summary": "No disease signs found. Keep up your normal care.",
+    "steps": [
+      {
+        "title": "Let the soil dry",
+        "detail": "Check that the pot drains, and water only when the soil is dry most of the way down.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General garden practice. Draft: check against OMAFRA guidance before release."
+      }
+    ]
+  },
+  "snake_plant_anthracnose": {
+    "summary": "A fungal disease with sunken brown spots that grow and join on the leaf.",
+    "steps": [
+      {
+        "title": "Remove affected leaves",
+        "detail": "Cut off leaves that show symptoms and put them in the garbage, not the compost.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General garden practice. Draft: check against OMAFRA guidance before release."
+      },
+      {
+        "title": "Keep leaves dry",
+        "detail": "Water the soil, not the leaves, and give the plant room so air can move around it.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General plant care practice. Draft: check against OMAFRA guidance before release."
+      },
+      {
+        "title": "Keep it apart",
+        "detail": "Move the plant away from your other plants until no new marks appear.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General garden practice. Draft: check against OMAFRA guidance before release."
+      }
+    ]
+  },
+  "snake_plant_leaf_withering": {
+    "summary": "The leaf is shrivelling or browning. A photo cannot tell rot from too little water, so check the soil and roots.",
+    "steps": [
+      {
+        "title": "Check the base and roots",
+        "detail": "Slide the plant out of its pot. Cut away soft, brown parts with a clean knife and repot in fresh, dry, fast-draining mix.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General garden practice. Draft: check against OMAFRA guidance before release."
+      },
+      {
+        "title": "Feel the soil",
+        "detail": "Wet soil with a soft leaf base points to rot. Bone-dry soil with wrinkled leaves points to thirst.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General garden practice. Draft: check against OMAFRA guidance before release."
+      }
+    ]
+  },
+  "aloe_healthy": {
+    "summary": "No disease signs found. Keep up your normal care.",
+    "steps": [
+      {
+        "title": "Let the soil dry",
+        "detail": "Check that the pot drains, and water only when the soil is dry most of the way down.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General garden practice. Draft: check against OMAFRA guidance before release."
+      }
+    ]
+  },
+  "aloe_rust": {
+    "summary": "A fungal disease with small raised orange, brown or black spots on the leaf.",
+    "steps": [
+      {
+        "title": "Remove affected leaves",
+        "detail": "Cut off leaves that show symptoms and put them in the garbage, not the compost.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General garden practice. Draft: check against OMAFRA guidance before release."
+      },
+      {
+        "title": "Keep leaves dry",
+        "detail": "Water the soil, not the leaves, and give the plant room so air can move around it.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General plant care practice. Draft: check against OMAFRA guidance before release."
+      },
+      {
+        "title": "Keep it apart",
+        "detail": "Move the plant away from your other plants until no new marks appear.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General garden practice. Draft: check against OMAFRA guidance before release."
+      }
+    ]
+  },
+  "aloe_anthracnose": {
+    "summary": "A fungal disease with sunken dark spots that can spread along the leaf.",
+    "steps": [
+      {
+        "title": "Remove affected leaves",
+        "detail": "Cut off leaves that show symptoms and put them in the garbage, not the compost.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General garden practice. Draft: check against OMAFRA guidance before release."
+      },
+      {
+        "title": "Keep leaves dry",
+        "detail": "Water the soil, not the leaves, and give the plant room so air can move around it.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General plant care practice. Draft: check against OMAFRA guidance before release."
+      },
+      {
+        "title": "Keep it apart",
+        "detail": "Move the plant away from your other plants until no new marks appear.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General garden practice. Draft: check against OMAFRA guidance before release."
+      }
+    ]
+  },
+  "aloe_leaf_spot": {
+    "summary": "Brown or dark spots on the leaf caused by a fungus or bacteria.",
+    "steps": [
+      {
+        "title": "Remove affected leaves",
+        "detail": "Cut off leaves that show symptoms and put them in the garbage, not the compost.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General garden practice. Draft: check against OMAFRA guidance before release."
+      },
+      {
+        "title": "Keep leaves dry",
+        "detail": "Water the soil, not the leaves, and give the plant room so air can move around it.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General plant care practice. Draft: check against OMAFRA guidance before release."
+      },
+      {
+        "title": "Keep it apart",
+        "detail": "Move the plant away from your other plants until no new marks appear.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General garden practice. Draft: check against OMAFRA guidance before release."
+      }
+    ]
+  },
+  "aloe_rot": {
+    "summary": "Soft, mushy, brown tissue, usually after too much water.",
+    "steps": [
+      {
+        "title": "Check the base and roots",
+        "detail": "Slide the plant out of its pot. Cut away soft, brown parts with a clean knife and repot in fresh, dry, fast-draining mix.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General garden practice. Draft: check against OMAFRA guidance before release."
+      },
+      {
+        "title": "Let the soil dry",
+        "detail": "Check that the pot drains, and water only when the soil is dry most of the way down.",
+        "kind": "practice",
+        "legal_basis": "non_chemical_practice",
+        "legal_reference": "Non-chemical practice: no pesticide is used",
+        "allowable_list_version": "",
+        "suitability_source": "",
+        "reviewed_by": "",
+        "reviewed_on": null,
+        "draft_note": "General garden practice. Draft: check against OMAFRA guidance before release."
+      }
+    ]
   }
 }

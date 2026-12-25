@@ -4,8 +4,8 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 # Must match CROPS in app/pipeline/classes.py (a test checks it).
-Crop = Literal["tomato", "apple", "corn", "wheat", "barley", "soybean",
-               "oats", "canola", "money_tree", "snake_plant", "rattlesnake_plant", "succulent"]
+Crop = Literal["tomato", "apple", "corn", "wheat", "barley", "soybean", "snake_plant", "aloe",
+               "oats", "canola", "money_tree", "rattlesnake_plant", "succulent"]
 Category = Literal["disease", "pest", "healthy"]
 ScanStatus = Literal["diagnosed", "not_sure", "rejected"]
 

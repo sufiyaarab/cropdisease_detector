@@ -70,7 +70,7 @@ export function CropPicker({ value, onPick }: { value: Crop | null; onPick: (cro
           <li>Long, narrow, grass-like leaves: corn, wheat, barley or oats.</li>
           <li>Jagged leaves split into small leaflets with a strong smell: tomato.</li>
           <li>Oval leaves with finely toothed edges on a tree: apple.</li>
-          <li>Thick, fleshy leaves that store water: succulent. Tall, stiff, sword-shaped leaves: snake plant.</li>
+          <li>Thick, fleshy leaves that store water: succulent, or aloe vera if they are long with small teeth on the edges. Tall, stiff, sword-shaped leaves: snake plant.</li>
           <li>Wavy leaves with dark spots and a purple underside: rattlesnake plant (calathea).</li>
           <li>Still not sure? Don't guess: a wrong plant gives a wrong result.</li>
         </ul>

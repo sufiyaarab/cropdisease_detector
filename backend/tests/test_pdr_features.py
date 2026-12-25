@@ -90,7 +90,7 @@ def test_admin_updates_a_treatment_with_a_version_log(client, monkeypatch):
     headers = admin_headers(client)
     report = client.get("/admin/treatments", headers=headers).json()
     assert report["labels_with_plan"] == report["labels_total"]  # E5
-    assert report["steps_passing"] == 0 and report["steps_total"] == 111  # seed steps are drafts
+    assert report["steps_passing"] == 0 and report["steps_total"] == 141  # seed steps are drafts
 
     step = {"title": "Water at the base", "detail": "Keep leaves dry.", "kind": "practice",
             "legal_basis": "non_chemical_practice", "legal_reference": "No pesticide", **REVIEWED,

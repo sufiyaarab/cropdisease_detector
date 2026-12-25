@@ -5,7 +5,7 @@ describe("crops", () => {
   it("lists each crop once", () => {
     const values = CROP_OPTIONS.map((c) => c.value);
     expect(new Set(values).size).toBe(values.length);
-    expect(values).toHaveLength(12);
+    expect(values).toHaveLength(13);
   });
 
   it("gives readable names", () => {
@@ -16,6 +16,7 @@ describe("crops", () => {
   it("marks plants without their own disease list", () => {
     expect(isSymptomsOnly("oats")).toBe(true);
     expect(isSymptomsOnly("wheat")).toBe(false);
+    expect(isSymptomsOnly("aloe")).toBe(false);
   });
 
   it("finds plants by name or other name", () => {

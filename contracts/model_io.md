@@ -13,7 +13,7 @@ class Classifier(Protocol):
 
 - **image**: RGB photo that already passed validation. The classifier does its own resize (224 x 224) and normalisation, using the same settings as training.
 - **crop**: any value of `CROPS` in `backend/app/pipeline/classes.py` (tomato, apple, corn, wheat, barley, soybean,
-  oats, canola, money_tree, snake_plant, rattlesnake_plant, succulent). `head_for(crop)` picks the head: the crop's own
+  snake_plant, aloe, oats, canola, money_tree, rattlesnake_plant, succulent). `head_for(crop)` picks the head: the crop's own
   disease head when it has one, otherwise the `general` symptom head.
 - **returns**: probabilities that sum to 1, one per class, **after temperature scaling**, in the exact order of `classes_for(crop)` in `backend/app/pipeline/classes.py`.
 
@@ -28,10 +28,10 @@ One shared EfficientNet-B0 backbone and one small head per output, each giving l
 | Output | Classes | Trained on |
 | --- | --- | --- |
 | `plant` | `PLANT_CLASSES` | every photo whose plant is known (other_plant = plants we don't support) |
-| `tomato`, `apple`, `corn`, `wheat`, `barley`, `soybean` | `CLASSES[crop]` | photos of that crop with a known disease |
+| `tomato`, `apple`, `corn`, `wheat`, `barley`, `soybean`, `snake_plant`, `aloe` | `CLASSES[crop]` | photos of that crop with a known disease |
 | `general` | `symptom_healthy`, `symptom_leaf_spot`, `symptom_rust`, `symptom_mildew`, `symptom_blight`, `symptom_virus`, `symptom_pest_damage`, `symptom_yellowing`, `symptom_wilting_browning` | every photo whose symptom is known, any plant (crop diseases are mapped with `general_map`) |
 
-Crops without their own disease head (oats, canola, money_tree, snake_plant, rattlesnake_plant, succulent:
+Crops without their own disease head (oats, canola, money_tree, rattlesnake_plant, succulent:
 `GENERAL_ONLY`) are diagnosed with the `general` head. A crop moves to its own head when enough labelled disease
 photos exist for it.
 
@@ -41,7 +41,7 @@ Probabilities = softmax(logits / T), with T per head from `calibration.json`.
 
 | File | Contents |
 | --- | --- |
-| `model.tflite` | EfficientNet-B0 with the plant head, the crop heads and the general head (outputs named plant / tomato / apple / corn / wheat / barley / soybean / general, logits). Made by `ml/src/train.py`, loaded by `backend/app/pipeline/tflite_model.py` |
+| `model.tflite` | EfficientNet-B0 with the plant head, the crop heads and the general head (outputs named plant / tomato / apple / corn / wheat / barley / soybean / snake_plant / aloe / general, logits). Made by `ml/src/train.py`, loaded by `backend/app/pipeline/tflite_model.py` |
 | `classes.json` | `plant` list, `disease` lists per crop, `general_only`, `general` and `general_map`, same order as the outputs |
 | `calibration.json` | `temperature` per head; `healthy_threshold` per crop head and for `general` (optional, v0.2+) |
 | `preprocess.json` | Input size, mean and standard deviation |

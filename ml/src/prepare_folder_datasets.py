@@ -63,6 +63,28 @@ def wanted(name: str, patterns) -> bool:
     return not patterns or any(fnmatch.fnmatch(name, p) for p in patterns)
 
 
+def mendeley_files(f: dict):
+    """Yield (folder path, file) for a Mendeley dataset: the files at the top, then those inside its folders."""
+    base = f"https://data.mendeley.com/public-api/datasets/{f['id']}"
+
+    def files_in(folder_id):
+        return _get_json(f"{base}/files?folder_id={folder_id}&version={f['version']}")
+
+    if not f.get("folders"):
+        for item in files_in("root"):
+            yield Path(), item
+    folders = {d["id"]: d for d in _get_json(f"{base}/folders/{f['version']}")}
+    for d in folders.values():
+        names, up = [d["name"]], d.get("parent_id")
+        while up in folders:
+            names.insert(0, folders[up]["name"])
+            up = folders[up].get("parent_id")
+        if f.get("folders") and names[0] not in f["folders"]:
+            continue
+        for item in files_in(d["id"]):
+            yield Path(*[n.replace("/", "_") for n in names]), item
+
+
 def fetch(entry: dict, dest: Path) -> None:
     f = entry["fetch"]
     dest.mkdir(parents=True, exist_ok=True)
@@ -73,17 +95,15 @@ def fetch(entry: dict, dest: Path) -> None:
             if wanted(item["key"], f.get("files")):
                 _download(item["links"]["self"], dest / item["key"])
     elif kind == "mendeley":
-        files = _get_json(f"https://data.mendeley.com/public-api/datasets/{f['id']}/files"
-                          f"?folder_id=root&version={f['version']}")
-        if not files:
-            print("    Mendeley listed no files. Use 'Download All' on the dataset page instead (see below).")
-        for item in files:
-            name = item.get("filename") or item.get("name", "?")
-            url = (item.get("content_details") or {}).get("download_url")
-            if url is None:  # a folder on Mendeley: the API can't list inside it
-                print(f"    {name} is a folder on Mendeley; use 'Download All' on the dataset page instead")
-            elif wanted(name, f.get("files")):
-                _download(url, dest / name)
+        found = 0
+        for sub, item in mendeley_files(f):
+            if wanted(item["filename"], f.get("files")):
+                folder = dest / sub
+                folder.mkdir(parents=True, exist_ok=True)
+                _download(item["content_details"]["download_url"], folder / item["filename"])
+                found += 1
+        if not found:
+            print(f"    Mendeley listed no matching files. Use 'Download All' on the dataset page and put the zip in {dest}")
     elif kind == "kaggle":
         if not any(dest.iterdir()):
             subprocess.run(["kaggle", "datasets", "download", "-d", f["slug"], "-p", str(dest)], check=True)
