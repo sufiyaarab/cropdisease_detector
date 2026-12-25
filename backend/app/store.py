@@ -18,6 +18,9 @@ def _hash(password: str, salt: bytes) -> bytes:
 # The same values are in frontend/src/pages/LoginPage.tsx.
 DEMO_EMAIL = "demo@example.com"
 DEMO_PASSWORD = "demo-password"
+# Ready-made administrator for local testing (treatment reviews, plant requests, alert reviews).
+DEMO_ADMIN_EMAIL = "admin@example.com"
+DEMO_ADMIN_PASSWORD = "admin-password"
 
 
 class Store:
@@ -27,12 +30,15 @@ class Store:
         self.scans: dict[str, dict] = {}  # scan id -> {owner, result, photos}
         self.plants: dict[str, dict] = {}  # plant id -> plant
         self.reports: list[dict] = []  # outbreak reports shared from scans
+        self.requests: list[dict] = []  # requests for unsupported plants or problems (ER-13)
+        self.alerts: dict[str, dict] = {}  # alert id -> area alert waiting for or after admin review (ER-11)
 
     def seed_demo_user(self) -> None:
         self.create_user(DEMO_EMAIL, DEMO_PASSWORD)
+        self.create_user(DEMO_ADMIN_EMAIL, DEMO_ADMIN_PASSWORD, role="admin")
 
     # users ---------------------------------------------------------------
-    def create_user(self, email: str, password: str | None) -> dict | None:
+    def create_user(self, email: str, password: str | None, role: str = "gardener") -> dict | None:
         """password=None makes an account that can only sign in with Google."""
         if email in self.users:
             return None
@@ -44,6 +50,7 @@ class Store:
             "salt": salt,
             "hash": _hash(password, salt) if password is not None else None,
             "google_sub": None,
+            "role": role,
         }
         self.users[email] = user
         return user
@@ -51,7 +58,8 @@ class Store:
     def create_guest(self) -> dict:
         """A temporary user for people who try the app without an account. They can scan, not save plants."""
         guest_id = str(uuid.uuid4())
-        user = {"id": guest_id, "email": "", "is_guest": True, "salt": b"", "hash": None, "google_sub": None}
+        user = {"id": guest_id, "email": "", "is_guest": True, "salt": b"", "hash": None, "google_sub": None,
+                "role": "gardener"}
         self.users[f"guest:{guest_id}"] = user
         return user
 
@@ -96,9 +104,9 @@ class Store:
             if scan["owner"] == guest["id"]:
                 scan["owner"] = owner_id
                 moved += 1
-        for report in self.reports:
-            if report["user_id"] == guest["id"]:
-                report["user_id"] = owner_id
+        for item in [*self.reports, *self.requests]:
+            if item["user_id"] == guest["id"]:
+                item["user_id"] = owner_id
         self.drop_token(guest_token)
         self.users.pop(self._key(guest), None)
         return moved
@@ -152,3 +160,10 @@ class Store:
     def recent_reports(self, days: int, today: date | None = None) -> list[dict]:
         since = (today or _now().date()) - timedelta(days=days)
         return [r for r in self.reports if r["reported_on"] >= since]
+
+    # requests for unsupported plants or problems (ER-13) --------------------
+    def add_request(self, user_id: str, kind: str, name: str, source: str, scan_id: str | None = None) -> dict:
+        item = {"id": str(uuid.uuid4()), "user_id": user_id, "kind": kind, "name": name, "source": source,
+                "scan_id": scan_id, "created_at": _now()}
+        self.requests.append(item)
+        return item

@@ -1,8 +1,9 @@
-from dotenv import load_dotenv
-load_dotenv()  # reads backend/.env if it exists
-
 import os
 from dataclasses import dataclass, field
+
+from dotenv import load_dotenv
+
+load_dotenv()  # reads backend/.env if it exists
 
 
 def _float(name: str, default: float) -> float:
@@ -34,15 +35,26 @@ class Settings:
     # Sign in with Google: the OAuth client ID from Google Cloud (docs/google-sign-in.md). Empty = Google sign-in off.
     google_client_id: str = os.getenv("GOOGLE_CLIENT_ID", "")
 
-    # Local outbreaks. An alert appears once this many different accounts have shared the same problem
-    # in the same postal area within the window, so one person can't create an alert or be singled out.
-    outbreak_window_days: int = _int("OUTBREAK_WINDOW_DAYS", 30)
-    outbreak_min_reporters: int = _int("OUTBREAK_MIN_REPORTERS", 2)
+    # Local outbreaks (ER-11, E14 in the PDR). An alert is proposed once this many different accounts have
+    # shared the same problem in the same postal area within the window, so one person can't create an
+    # alert or be singled out. An administrator approves every alert before anyone sees it.
+    outbreak_window_days: int = _int("OUTBREAK_WINDOW_DAYS", 14)
+    outbreak_min_reporters: int = _int("OUTBREAK_MIN_REPORTERS", 5)
     # Also show the sample alerts in backend/app/data/outbreaks.json (marked as samples). Set to false in production.
     outbreak_sample_data: bool = os.getenv("OUTBREAK_SAMPLE_DATA", "true").lower() == "true"
 
     # "Where the model looked" heatmap on disease results: 49 extra model runs per scan.
     show_attention: bool = os.getenv("SHOW_ATTENTION", "true").lower() == "true"
+
+    # Accounts with these emails get the admin role at sign-up (comma separated).
+    admin_emails: list[str] = field(
+        default_factory=lambda: [e.strip().lower() for e in os.getenv("ADMIN_EMAILS", "").split(",") if e.strip()]
+    )
+    # Heatmap on demand (E1): the 49 extra model runs happen only when the user asks for "AI focus".
+    attention_on_demand: bool = os.getenv("ATTENTION_ON_DEMAND", "true").lower() == "true"
+    # Treatment review (E6): Allowable List version that product entries must name, and how long a review lasts.
+    allowable_list_version: str = os.getenv("ALLOWABLE_LIST_VERSION", "")
+    review_valid_days: int = _int("REVIEW_VALID_DAYS", 365)
 
     # Photo validation limits. Tune these with real field photos.
     max_photos: int = _int("MAX_PHOTOS", 3)

@@ -1,10 +1,12 @@
 """Guest mode, Google sign-in, sharing scans, and outbreak alerts built from shared scans."""
 from dataclasses import replace
 
+from app.api import admin as admin_api
 from app.api import auth as auth_api
 from app.api import outbreaks as outbreaks_api
 from app.config import settings
 from tests.conftest import scan
+from tests.test_pdr_features import admin_headers as make_admin
 
 
 def use_settings(monkeypatch, module, **changes):
@@ -116,8 +118,10 @@ def share(client, headers, scan_id, postal="L1H 7K4"):
     return client.post(f"/scans/{scan_id}/share", json={"postal_code": postal}, headers=headers)
 
 
-def test_alert_needs_two_different_people(client, monkeypatch):
+def test_alert_needs_enough_people_and_admin_approval(client, monkeypatch):
+    # The PDR rule is 5 people in 14 days (test_pdr_features.py); 2 keeps this test short.
     use_settings(monkeypatch, outbreaks_api, outbreak_sample_data=False)
+    use_settings(monkeypatch, admin_api, outbreak_min_reporters=2)
     first, second = account(client, "a@example.com"), account(client, "b@example.com")
 
     result = scan(client, first).json()  # the test model always answers early blight
@@ -135,6 +139,13 @@ def test_alert_needs_two_different_people(client, monkeypatch):
 
     third = account(client, "c@example.com")
     share(client, third, scan(client, third, seed=3).json()["id"])
+    body = client.get("/outbreaks", params={"postal_code": "L1H"}, headers=first).json()
+    assert body["alerts"] == []  # enough people, but no administrator has approved it yet
+
+    admin_headers = make_admin(client)
+    [pending] = client.get("/admin/alerts", headers=admin_headers).json()
+    assert pending["status"] == "pending" and pending["users"] == 2
+    assert client.post(f"/admin/alerts/{pending['id']}", json={"decision": "approve"}, headers=admin_headers).status_code == 200
     body = client.get("/outbreaks", params={"postal_code": "L1H"}, headers=first).json()
     [alert] = body["alerts"]
     assert alert["label"] == "tomato_early_blight" and alert["report_count"] == 2

@@ -441,6 +441,65 @@
         }
       }
     },
+    "/scans/{scan_id}/attention": {
+      "post": {
+        "tags": [
+          "scans"
+        ],
+        "summary": "Make Attention",
+        "description": "\"AI focus\" on demand (E1): the heatmap is the slowest step, so it runs only when the user asks for it.",
+        "operationId": "make_attention_scans__scan_id__attention_post",
+        "parameters": [
+          {
+            "name": "scan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Scan Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Attention"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/plants": {
       "post": {
         "tags": [
@@ -734,6 +793,461 @@
         }
       }
     },
+    "/requests": {
+      "post": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Create Request",
+        "operationId": "create_request_requests_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportRequestCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportRequest"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/requests": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Request Summary",
+        "operationId": "request_summary_admin_requests_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/treatments": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Treatment Report",
+        "operationId": "treatment_report_admin_treatments_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TreatmentReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/treatments/log": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Treatment Log",
+        "operationId": "treatment_log_admin_treatments_log_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TreatmentChange"
+                  },
+                  "title": "Response Treatment Log Admin Treatments Log Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/treatments/{label}": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Get Treatment",
+        "operationId": "get_treatment_admin_treatments__label__get",
+        "parameters": [
+          {
+            "name": "label",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Label"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TreatmentEntryIn"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Update Treatment",
+        "operationId": "update_treatment_admin_treatments__label__put",
+        "parameters": [
+          {
+            "name": "label",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Label"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TreatmentEntryIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TreatmentChange"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/alerts": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List Alerts",
+        "operationId": "list_alerts_admin_alerts_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AlertReview"
+                  },
+                  "title": "Response List Alerts Admin Alerts Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/alerts/{alert_id}": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Decide Alert",
+        "operationId": "decide_alert_admin_alerts__alert_id__post",
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Alert Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertDecision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertReview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "tags": [
@@ -760,6 +1274,97 @@
   },
   "components": {
     "schemas": {
+      "AlertDecision": {
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "dismiss"
+            ],
+            "title": "Decision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision"
+        ],
+        "title": "AlertDecision"
+      },
+      "AlertReview": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "crop": {
+            "type": "string",
+            "enum": [
+              "tomato",
+              "apple",
+              "corn",
+              "wheat",
+              "barley",
+              "soybean",
+              "oats",
+              "canola",
+              "money_tree",
+              "snake_plant",
+              "rattlesnake_plant",
+              "succulent"
+            ],
+            "title": "Crop"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "postal_prefix": {
+            "type": "string",
+            "title": "Postal Prefix"
+          },
+          "users": {
+            "type": "integer",
+            "title": "Users"
+          },
+          "first_report": {
+            "type": "string",
+            "format": "date",
+            "title": "First Report"
+          },
+          "last_report": {
+            "type": "string",
+            "format": "date",
+            "title": "Last Report"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "dismissed"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "crop",
+          "label",
+          "display_name",
+          "postal_prefix",
+          "users",
+          "first_report",
+          "last_report",
+          "status"
+        ],
+        "title": "AlertReview"
+      },
       "Attention": {
         "properties": {
           "photo_index": {
@@ -889,6 +1494,11 @@
           "disclaimer": {
             "type": "string",
             "title": "Disclaimer"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version",
+            "default": 1
           }
         },
         "type": "object",
@@ -1455,6 +2065,71 @@
         ],
         "title": "PlantSummary"
       },
+      "RequestSummary": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/RequestSummaryRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "rows"
+        ],
+        "title": "RequestSummary"
+      },
+      "RequestSummaryRow": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "crop",
+              "condition"
+            ],
+            "title": "Kind"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "requests": {
+            "type": "integer",
+            "title": "Requests"
+          },
+          "users": {
+            "type": "integer",
+            "title": "Users"
+          },
+          "first_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "First At"
+          },
+          "last_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "name",
+          "requests",
+          "users",
+          "first_at",
+          "last_at"
+        ],
+        "title": "RequestSummaryRow"
+      },
       "ScanResult": {
         "properties": {
           "id": {
@@ -1636,6 +2311,15 @@
             "type": "boolean",
             "title": "Is Guest",
             "default": false
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "gardener",
+              "admin"
+            ],
+            "title": "Role",
+            "default": "gardener"
           }
         },
         "type": "object",
@@ -1732,6 +2416,334 @@
         ],
         "title": "SpotBox",
         "description": "A spot found on the photo, as a box in 0..1 photo coordinates (x, y = top left)."
+      },
+      "StepCheck": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "practice",
+              "product"
+            ],
+            "title": "Kind"
+          },
+          "legal_ok": {
+            "type": "boolean",
+            "title": "Legal Ok"
+          },
+          "suitable_ok": {
+            "type": "boolean",
+            "title": "Suitable Ok"
+          },
+          "problems": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Problems"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "kind",
+          "legal_ok",
+          "suitable_ok",
+          "problems"
+        ],
+        "title": "StepCheck"
+      },
+      "SupportRequest": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "crop",
+              "condition"
+            ],
+            "title": "Kind"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "created_at"
+        ],
+        "title": "SupportRequest"
+      },
+      "SupportRequestCreate": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "crop",
+              "condition"
+            ],
+            "title": "Kind"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "scan_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scan Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "name"
+        ],
+        "title": "SupportRequestCreate"
+      },
+      "TreatmentChange": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "changed_by": {
+            "type": "string",
+            "title": "Changed By"
+          },
+          "changed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Changed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "version",
+          "changed_by",
+          "changed_at"
+        ],
+        "title": "TreatmentChange"
+      },
+      "TreatmentEntryCheck": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/StepCheck"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "passing": {
+            "type": "integer",
+            "title": "Passing"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "version",
+          "steps",
+          "passing",
+          "total"
+        ],
+        "title": "TreatmentEntryCheck"
+      },
+      "TreatmentEntryIn": {
+        "properties": {
+          "summary": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Summary"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/TreatmentStepIn"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Steps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "summary",
+          "steps"
+        ],
+        "title": "TreatmentEntryIn"
+      },
+      "TreatmentReport": {
+        "properties": {
+          "allowable_list_version": {
+            "type": "string",
+            "title": "Allowable List Version"
+          },
+          "steps_total": {
+            "type": "integer",
+            "title": "Steps Total"
+          },
+          "steps_passing": {
+            "type": "integer",
+            "title": "Steps Passing"
+          },
+          "pass_rate": {
+            "type": "number",
+            "title": "Pass Rate"
+          },
+          "labels_with_plan": {
+            "type": "integer",
+            "title": "Labels With Plan"
+          },
+          "labels_total": {
+            "type": "integer",
+            "title": "Labels Total"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/TreatmentEntryCheck"
+            },
+            "type": "array",
+            "title": "Entries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "allowable_list_version",
+          "steps_total",
+          "steps_passing",
+          "pass_rate",
+          "labels_with_plan",
+          "labels_total",
+          "entries"
+        ],
+        "title": "TreatmentReport",
+        "description": "E6: share of treatment steps that pass both checks. A product is never shown unless both pass."
+      },
+      "TreatmentStepIn": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Detail"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "practice",
+              "product"
+            ],
+            "title": "Kind"
+          },
+          "legal_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "non_chemical_practice",
+                  "allowable_list",
+                  "o_reg_63_09_exception"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legal Basis"
+          },
+          "legal_reference": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Legal Reference",
+            "default": ""
+          },
+          "allowable_list_version": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Allowable List Version",
+            "default": ""
+          },
+          "suitability_source": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Suitability Source",
+            "default": ""
+          },
+          "reviewed_by": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Reviewed By",
+            "default": ""
+          },
+          "reviewed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "detail",
+          "kind"
+        ],
+        "title": "TreatmentStepIn"
       },
       "ValidationError": {
         "properties": {

@@ -1,6 +1,9 @@
 // The only file that talks to the backend. Pages call these functions
 // and never use fetch directly.
-import type { Crop, OutbreakResponse, PlantDetail, PlantSummary, ScanResult, Session } from "./types";
+import type {
+  AlertReview, Attention, Crop, OutbreakResponse, PlantDetail, PlantSummary, RequestSummary, ScanResult, Session,
+  SupportRequest, TreatmentChange, TreatmentReport,
+} from "./types";
 
 const BASE = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
 const SESSION_KEY = "cdm.session";
@@ -103,6 +106,10 @@ export const api = {
     return (await request(`/scans/${encodeURIComponent(scanId)}/photos/${index}`)).blob();
   },
 
+  makeAttention: (scanId: string) =>
+    json<Attention>(`/scans/${encodeURIComponent(scanId)}/attention`, { method: "POST" }),
+  requestSupport: (kind: "crop" | "condition", name: string) => post<SupportRequest>("/requests", { kind, name }),
+
   savePlant: (name: string, scanId: string) => post<PlantSummary>("/plants", { name, scan_id: scanId }),
   listPlants: () => json<PlantSummary[]>("/plants"),
   getPlant: (id: string) => json<PlantDetail>(`/plants/${encodeURIComponent(id)}`),
@@ -110,4 +117,17 @@ export const api = {
 
   outbreaks: (postalCode: string) =>
     json<OutbreakResponse>(`/outbreaks?postal_code=${encodeURIComponent(postalCode)}`),
+
+  // Administrators only
+  adminRequests: () => json<RequestSummary>("/admin/requests"),
+  adminTreatments: () => json<TreatmentReport>("/admin/treatments"),
+  adminGetTreatment: (label: string) => json<unknown>(`/admin/treatments/${encodeURIComponent(label)}`),
+  adminTreatmentLog: () => json<TreatmentChange[]>("/admin/treatments/log"),
+  adminUpdateTreatment: (label: string, entry: unknown) =>
+    json<TreatmentChange>(`/admin/treatments/${encodeURIComponent(label)}`, {
+      method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(entry),
+    }),
+  adminAlerts: () => json<AlertReview[]>("/admin/alerts"),
+  adminDecideAlert: (id: string, decision: "approve" | "dismiss") =>
+    post<AlertReview>(`/admin/alerts/${encodeURIComponent(id)}`, { decision }),
 };

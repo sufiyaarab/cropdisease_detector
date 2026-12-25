@@ -34,6 +34,7 @@ class Session(BaseModel):
     user_id: str
     email: str  # empty for guests
     is_guest: bool = False
+    role: Literal["gardener", "admin"] = "gardener"
 
 
 class PhotoIssue(BaseModel):
@@ -66,6 +67,7 @@ class CarePlan(BaseModel):
     steps: list[CareStep]
     review_status: Literal["draft", "reviewed"]
     disclaimer: str
+    version: int = 1  # treatment table version of this entry, so a plan can be traced to its review
 
 
 SeverityLevel = Literal["none", "mild", "moderate", "severe"]
@@ -189,3 +191,103 @@ class OutbreakResponse(BaseModel):
     window_days: int
     alerts: list[OutbreakAlert]
     is_sample_data: bool  # true when any alert shown is a sample
+
+
+# Unsupported crop or condition requests (ER-13, E18) -------------------------
+class SupportRequestCreate(BaseModel):
+    kind: Literal["crop", "condition"]
+    name: str = Field(min_length=1, max_length=60)
+    scan_id: str | None = None
+
+
+class SupportRequest(BaseModel):
+    id: str
+    kind: Literal["crop", "condition"]
+    name: str
+    created_at: datetime
+
+
+class RequestSummaryRow(BaseModel):
+    kind: Literal["crop", "condition"]
+    name: str  # normalised: lower case, single spaces
+    requests: int
+    users: int
+    first_at: datetime
+    last_at: datetime
+
+
+class RequestSummary(BaseModel):
+    total: int
+    rows: list[RequestSummaryRow]
+
+
+# Treatment table administration (ER-05, CR-10, E6) ----------------------------
+class TreatmentStepIn(BaseModel):
+    title: str = Field(min_length=1, max_length=80)
+    detail: str = Field(min_length=1, max_length=600)
+    kind: Literal["practice", "product"]
+    # Legal eligibility: what makes this step allowed for Ontario home gardeners.
+    legal_basis: Literal["non_chemical_practice", "allowable_list", "o_reg_63_09_exception"] | None = None
+    legal_reference: str = Field(default="", max_length=200)  # e.g. list entry name, or the exception that applies
+    allowable_list_version: str = Field(default="", max_length=40)  # required when legal_basis = allowable_list
+    # Suitability: a source that recommends this step for this problem (product label or OMAFRA guide).
+    suitability_source: str = Field(default="", max_length=300)
+    reviewed_by: str = Field(default="", max_length=80)
+    reviewed_on: date | None = None
+
+
+class TreatmentEntryIn(BaseModel):
+    summary: str = Field(min_length=1, max_length=300)
+    steps: list[TreatmentStepIn] = Field(min_length=1, max_length=12)
+
+
+class StepCheck(BaseModel):
+    title: str
+    kind: Literal["practice", "product"]
+    legal_ok: bool
+    suitable_ok: bool
+    problems: list[str]
+
+
+class TreatmentEntryCheck(BaseModel):
+    label: str
+    version: int
+    steps: list[StepCheck]
+    passing: int
+    total: int
+
+
+class TreatmentReport(BaseModel):
+    """E6: share of treatment steps that pass both checks. A product is never shown unless both pass."""
+
+    allowable_list_version: str
+    steps_total: int
+    steps_passing: int
+    pass_rate: float
+    labels_with_plan: int
+    labels_total: int
+    entries: list[TreatmentEntryCheck]
+
+
+class TreatmentChange(BaseModel):
+    label: str
+    version: int
+    changed_by: str
+    changed_at: datetime
+
+
+# Area alerts (ER-11, E14) -------------------------------------------------------
+class AlertReview(BaseModel):
+    id: str
+    crop: Crop
+    label: str
+    display_name: str
+    postal_prefix: str
+    users: int
+    first_report: date
+    last_report: date
+    status: Literal["pending", "approved", "dismissed"]
+
+
+class AlertDecision(BaseModel):
+    decision: Literal["approve", "dismiss"]

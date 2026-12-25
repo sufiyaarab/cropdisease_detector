@@ -1,5 +1,5 @@
-import re
 import logging
+import re
 
 from fastapi import APIRouter, Depends
 
@@ -25,7 +25,8 @@ def _clean_email(raw: str) -> str:
 def _session(store: Store, user: dict, guest_token: str | None) -> Session:
     if guest_token:
         store.claim_guest(guest_token, user["id"])
-    return Session(token=store.new_token(user), user_id=user["id"], email=user["email"], is_guest=user["is_guest"])
+    return Session(token=store.new_token(user), user_id=user["id"], email=user["email"], is_guest=user["is_guest"],
+                   role=user.get("role", "gardener"))
 
 
 def verify_google_token(credential: str, client_id: str) -> dict:
@@ -39,7 +40,8 @@ def verify_google_token(credential: str, client_id: str) -> dict:
 @router.post("/signup", response_model=Session, status_code=201)
 def signup(body: Credentials, store: Store = Depends(get_store)) -> Session:
     email = _clean_email(body.email)
-    user = store.create_user(email, body.password)
+    role = "admin" if email in settings.admin_emails else "gardener"
+    user = store.create_user(email, body.password, role=role)
     if user is None:
         raise AppError(409, "email_taken", "An account with this email already exists. Try logging in.")
     return _session(store, user, body.guest_token)

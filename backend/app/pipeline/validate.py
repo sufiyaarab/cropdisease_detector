@@ -118,3 +118,8 @@ def to_stored_jpeg(image: Image.Image, max_side: int = 1280) -> bytes:
     out = io.BytesIO()
     copy.save(out, format="JPEG", quality=85)
     return out.getvalue()
+
+
+def decode_stored(data: bytes) -> Image.Image:
+    """Opens a photo saved by to_stored_jpeg, for work done after the scan (the on-demand heatmap)."""
+    return Image.open(io.BytesIO(data)).convert("RGB")

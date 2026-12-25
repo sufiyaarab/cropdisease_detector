@@ -160,8 +160,8 @@ export function OutbreaksPage() {
             </div>
           )}
           <p className="muted small center">
-            Alerts come from people who chose to share a result. One appears once at least two people report the
-            same problem in the same area.
+            Alerts come from people who chose to share a result. One is suggested once at least 5 people report the
+            same problem in the same area within {result.window_days} days, and it appears after an administrator checks it.
           </p>
         </section>
       )}

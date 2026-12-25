@@ -134,7 +134,8 @@ export function ResultPage() {
     <>
       <Stepper current={scan.status === "diagnosed" ? 4 : 3} />
       {scan.status === "diagnosed" && scan.severity
-        ? <SpotPhoto scanId={scan.id} severity={scan.severity} attention={scan.attention} />
+        ? <SpotPhoto scanId={scan.id} severity={scan.severity} attention={scan.attention}
+            canExplain={scan.top?.category !== "healthy"} />
         : <ScanPhoto scanId={scan.id} alt="The photo you scanned" />}
 
       {scan.status === "diagnosed" && scan.top && (
