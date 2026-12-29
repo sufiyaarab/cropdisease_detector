@@ -10,6 +10,7 @@ tests/test_store_contract.py runs the same checks against both.
 """
 import copy
 import hashlib
+import itertools
 import secrets
 import uuid
 from datetime import date, datetime, timedelta, timezone
@@ -58,6 +59,7 @@ class Store:
         self._alerts: dict[str, dict] = {}  # alert id -> area alert under or after admin review (ER-11)
         self._notifications: dict[str, dict] = {}  # notification id -> notification
         self._treatments: list[dict] = []  # administrator edits to the treatment table, oldest first
+        self._seq = itertools.count()  # tie-breaker: clocks on Windows can give two items the same timestamp
 
     def seed_demo_user(self) -> None:
         self.create_user(DEMO_EMAIL, DEMO_PASSWORD)
@@ -295,13 +297,14 @@ class Store:
     def add_notification(self, user_id: str, kind: str, title: str, body: str, link: str | None = None,
                          plant_id: str | None = None) -> dict:
         item = {"id": str(uuid.uuid4()), "user_id": user_id, "kind": kind, "title": title, "body": body,
-                "link": link, "plant_id": plant_id, "created_at": now_utc(), "read_at": None}
+                "link": link, "plant_id": plant_id, "created_at": now_utc(), "read_at": None, "_seq": next(self._seq)}
         self._notifications[item["id"]] = item
-        return dict(item)
+        return {k: v for k, v in item.items() if k != "_seq"}
 
     def notifications_for(self, user_id: str, limit: int = 30) -> list[dict]:
         mine = [dict(n) for n in self._notifications.values() if n["user_id"] == user_id]
-        return sorted(mine, key=lambda n: n["created_at"], reverse=True)[:limit]
+        mine.sort(key=lambda n: (n["created_at"], n["_seq"]), reverse=True)
+        return [{k: v for k, v in n.items() if k != "_seq"} for n in mine[:limit]]
 
     def unread_count(self, user_id: str) -> int:
         return sum(1 for n in self._notifications.values() if n["user_id"] == user_id and n["read_at"] is None)

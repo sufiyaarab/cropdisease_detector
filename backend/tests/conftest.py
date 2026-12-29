@@ -1,6 +1,12 @@
 import io
 import os
 
+# Before the app is imported: ignore backend/.env, so tests never use a developer's real database,
+# model or secrets, and run the same on every machine.
+os.environ["CDM_IGNORE_DOTENV"] = "1"
+for name in ("DATABASE_URL", "CRON_SECRET", "GOOGLE_CLIENT_ID", "EMAIL_PROVIDER", "USE_STUB_MODEL", "HF_MODEL_REPO"):
+    os.environ.pop(name, None)
+
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient

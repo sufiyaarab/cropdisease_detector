@@ -3,7 +3,10 @@ from dataclasses import dataclass, field
 
 from dotenv import load_dotenv
 
-load_dotenv()  # reads backend/.env if it exists
+# Reads backend/.env if it exists. Tests set CDM_IGNORE_DOTENV=1 (tests/conftest.py), so a developer's
+# personal settings (database, secrets) never leak into the test run.
+if os.getenv("CDM_IGNORE_DOTENV") != "1":
+    load_dotenv()
 
 
 def _float(name: str, default: float) -> float:
