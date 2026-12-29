@@ -40,6 +40,10 @@ To test on a phone, run `npm run dev -- --host` and set `VITE_API_BASE_URL` and 
 
 ## Run the tests
 
+To also run every backend test against PostgreSQL (CI does this), set `TEST_DATABASE_URL` to an empty
+throwaway database, e.g. `TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/app_test pytest -q`.
+
+
 ```bash
 cd backend && pytest -q && ruff check .
 cd frontend && npm test && npm run build
@@ -73,7 +77,10 @@ cd frontend && npm test && npm run build
 | Care plans | Draft text, practices only. Each step is checked for a legal basis and a dated, signed-off source (E6); none are reviewed yet, so all show as drafts | Admins fill in sources and reviews on the admin page |
 | Severity estimate | Placeholder (counts brown and yellow pixels on the leaf) | Checked against hand-marked photos, then the leaf detector (Tier 2) |
 | Disease pictures | Drawings with draft captions | Licensed photos, credited, expert-checked stages |
-| Login and data storage | In memory, wiped on restart | Supabase Auth + Postgres + private storage |
+| Login and data storage | Real: Supabase PostgreSQL + private Storage bucket when `DATABASE_URL` is set (`app/store_pg.py`); in memory otherwise | n/a |
+| My plants | Garden view (themes, planters, drag to arrange) and list view | n/a |
+| Reminders | Real: daily job (`.github/workflows/reminders.yml`) adds in-app notifications and sends one email per person every 14 days (Brevo) | n/a |
+| Hosting | `render.yaml` (Render free plan): API + app + landing page. Steps: `docs/deployment.md` | n/a |
 | Outbreak alerts | Real rule: opt-in scan reports become a pending alert, shown only after an admin approves it. Sample data still shown too while `OUTBREAK_SAMPLE_DATA=true` | Turn sample data off once real reports exist |
 | Requests for unsupported plants | Real: recorded from the scan page and from unsupported-crop scans, summarised for admins (ER-13) | n/a |
 | "AI focus" heatmap | Real, made only when the user taps it, so scans stay fast (E1) | Grad-CAM later |

@@ -121,20 +121,20 @@ def estimate_severity(images: list, has_disease: bool) -> Severity:
 
 @router.get("/{scan_id}", response_model=ScanResult)
 def get_scan(scan_id: str, user: dict = Depends(current_user), store: Store = Depends(get_store)) -> ScanResult:
-    scan = store.get_scan(user["id"], scan_id)
-    if scan is None:
+    result = store.get_scan(user["id"], scan_id)
+    if result is None:
         raise AppError(404, "scan_not_found", "We could not find that scan.")
-    return scan["result"]
+    return result
 
 
 @router.get("/{scan_id}/photos/{index}", responses={200: {"content": {"image/jpeg": {}}}}, response_class=Response)
 def get_photo(
     scan_id: str, index: int, user: dict = Depends(current_user), store: Store = Depends(get_store)
 ) -> Response:
-    scan = store.get_scan(user["id"], scan_id)
-    if scan is None or not 0 <= index < len(scan["photos"]):
+    photo = store.get_photo(user["id"], scan_id, index)
+    if photo is None:
         raise AppError(404, "photo_not_found", "We could not find that photo.")
-    return Response(scan["photos"][index], media_type="image/jpeg", headers={"Cache-Control": "private, max-age=3600"})
+    return Response(photo, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=3600"})
 
 
 @router.post("/{scan_id}/share", response_model=ScanResult)
@@ -142,10 +142,9 @@ def share_scan(
     scan_id: str, body: ShareRequest, user: dict = Depends(registered_user), store: Store = Depends(get_store)
 ) -> ScanResult:
     """Opt-in: adds this diagnosis to local outbreak alerts. Only the first 3 postal code characters are kept."""
-    scan = store.get_scan(user["id"], scan_id)
-    if scan is None:
+    result = store.get_scan(user["id"], scan_id)
+    if result is None:
         raise AppError(404, "scan_not_found", "We could not find that scan.")
-    result: ScanResult = scan["result"]
     if result.status != "diagnosed" or result.top is None or result.top.category == "healthy":
         raise AppError(422, "nothing_to_share", "Only a confident disease or pest result can be shared.")
     if result.shared_postal_prefix is not None:
@@ -153,6 +152,7 @@ def share_scan(
     prefix = postal_prefix(body.postal_code)
     store.add_report(user["id"], result.id, result.crop, result.top.label, prefix)
     result.shared_postal_prefix = prefix
+    store.update_scan(user["id"], result)
     return result
 
 
@@ -160,12 +160,13 @@ def share_scan(
 def make_attention(scan_id: str, user: dict = Depends(current_user), store: Store = Depends(get_store),
                    model: Classifier = Depends(get_model)) -> Attention:
     """"AI focus" on demand (E1): the heatmap is the slowest step, so it runs only when the user asks for it."""
-    scan = store.get_scan(user["id"], scan_id)
-    if scan is None:
+    result = store.get_scan(user["id"], scan_id)
+    if result is None:
         raise AppError(404, "scan_not_found", "We could not find that scan.")
-    result: ScanResult = scan["result"]
     if not settings.show_attention or result.status != "diagnosed" or result.top.category == "healthy":
         raise AppError(409, "no_attention", "AI focus is only available for a diagnosed problem.")
     if result.attention is None:
-        result.attention = attention_for(model, [decode_stored(p) for p in scan["photos"]], result)
+        result.attention = attention_for(model, [decode_stored(p) for p in store.get_photos(user["id"], scan_id)],
+                                         result)
+        store.update_scan(user["id"], result)
     return result.attention

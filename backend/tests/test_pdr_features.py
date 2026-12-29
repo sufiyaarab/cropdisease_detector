@@ -170,7 +170,7 @@ def test_sharing_is_opt_in(client, auth):
     assert scan(client, auth).status_code == 201  # a scan alone shares nothing
     from app import deps
 
-    assert deps.store.reports == []
+    assert deps.store.recent_reports(365) == []
 
 
 def scan_and_share(client, headers, postal, seed=0):

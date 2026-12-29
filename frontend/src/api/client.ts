@@ -1,8 +1,8 @@
 // The only file that talks to the backend. Pages call these functions
 // and never use fetch directly.
 import type {
-  AlertReview, Attention, Crop, OutbreakResponse, PlantDetail, PlantSummary, RequestSummary, ScanResult, Session,
-  SupportRequest, TreatmentChange, TreatmentReport,
+  AlertReview, Attention, Crop, Garden, GardenSettings, NotificationList, OutbreakResponse, PlantDetail, Planter,
+  PlantSummary, Preferences, RequestSummary, ScanResult, Session, SupportRequest, TreatmentChange, TreatmentReport,
 } from "./types";
 
 const BASE = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
@@ -73,12 +73,12 @@ async function json<T>(path: string, init?: RequestInit): Promise<T> {
   return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
 }
 
+function send<T>(method: "POST" | "PUT" | "PATCH", path: string, body: unknown): Promise<T> {
+  return json<T>(path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+}
+
 function post<T>(path: string, body: unknown): Promise<T> {
-  return json<T>(path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
+  return send<T>("POST", path, body);
 }
 
 export const api = {
@@ -114,6 +114,20 @@ export const api = {
   listPlants: () => json<PlantSummary[]>("/plants"),
   getPlant: (id: string) => json<PlantDetail>(`/plants/${encodeURIComponent(id)}`),
   deletePlant: (id: string) => json<void>(`/plants/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  updatePlant: (id: string, changes: { name?: string; planter?: Planter }) =>
+    send<PlantSummary>("PATCH", `/plants/${encodeURIComponent(id)}`, changes),
+
+  // Garden view of My plants
+  getGarden: () => json<Garden>("/garden"),
+  saveGardenSettings: (settings: GardenSettings) => send<GardenSettings>("PUT", "/garden/settings", settings),
+  saveGardenLayout: (order: string[]) => send<Garden>("PUT", "/garden/layout", { order }),
+
+  // Notifications (the bell) and email reminder settings
+  notifications: () => json<NotificationList>("/notifications"),
+  markNotificationsRead: (ids: string[] | null) => post<NotificationList>("/notifications/read", { ids }),
+  getPreferences: () => json<Preferences>("/me/preferences"),
+  savePreferences: (emailReminders: boolean) =>
+    send<Preferences>("PUT", "/me/preferences", { email_reminders: emailReminders }),
 
   outbreaks: (postalCode: string) =>
     json<OutbreakResponse>(`/outbreaks?postal_code=${encodeURIComponent(postalCode)}`),

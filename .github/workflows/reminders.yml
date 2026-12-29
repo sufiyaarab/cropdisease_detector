@@ -1,0 +1,33 @@
+# Once a day: sends the bi-weekly plant reminders (each plant at most every 14 days), cleans up
+# old guest data, and keeps the free Supabase database active so it doesn't pause.
+#
+# Needs two repository secrets (Settings > Secrets and variables > Actions):
+#   API_URL      e.g. https://cropdisease-api.onrender.com   (no trailing slash)
+#   CRON_SECRET  the CRON_SECRET value from the Render service's Environment tab
+name: Daily reminders
+on:
+  schedule:
+    - cron: "17 14 * * *"   # 14:17 UTC = 9:17 Toronto time (EST)
+  workflow_dispatch:         # "Run workflow" button for testing
+
+concurrency:
+  group: reminders
+  cancel-in-progress: false
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Wake the API (free Render services sleep after 15 minutes)
+        run: |
+          for i in 1 2 3 4 5 6; do
+            curl -fsS --max-time 90 "${{ secrets.API_URL }}/health" && exit 0
+            echo "Not awake yet, waiting..."; sleep 20
+          done
+          echo "The API did not wake up." && exit 1
+      - name: Run the reminder job
+        run: |
+          curl -fsS --max-time 180 --retry 2 --retry-delay 15 -X POST \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "${{ secrets.API_URL }}/jobs/reminders"

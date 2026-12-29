@@ -148,6 +148,15 @@ class PlantCreate(BaseModel):
     scan_id: str
 
 
+# Garden ("My plants"): how each person's garden looks. Only these values are accepted.
+Planter = Literal["terracotta", "glazed", "wooden_box", "raised_bed", "hanging", "stone"]
+GardenTheme = Literal["meadow", "sunset", "night", "greenhouse", "zen"]
+GardenGround = Literal["grass", "soil", "stone", "sand"]
+Decoration = Literal["fence", "flowers", "butterflies", "lanterns", "pond", "birdhouse", "stepping_stones"]
+# From the plant's newest photo check: no problem, a disease or pest, the model wasn't sure, or no checks yet.
+PlantHealth = Literal["healthy", "problem", "unsure", "unchecked"]
+
+
 class PlantSummary(BaseModel):
     id: str
     name: str
@@ -156,11 +165,38 @@ class PlantSummary(BaseModel):
     scan_count: int
     latest: Candidate | None = None
     latest_scan_at: datetime | None = None
+    planter: Planter = "terracotta"
+    position: int = 0
+    health: PlantHealth = "unchecked"
+    last_update_at: datetime  # newest photo check, or when the plant was saved
+    needs_update: bool = False  # no new photo for REMINDER_INTERVAL_DAYS
 
 
 class PlantDetail(PlantSummary):
     care_plan: CarePlan | None = None
     scans: list[ScanResult] = []
+
+
+class PlantUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=60)
+    planter: Planter | None = None
+
+
+class GardenSettings(BaseModel):
+    name: str = Field(default="", max_length=40)
+    theme: GardenTheme = "meadow"
+    ground: GardenGround = "grass"
+    decorations: list[Decoration] = Field(default_factory=lambda: ["fence", "flowers"], max_length=7)
+
+
+class GardenLayout(BaseModel):
+    order: list[str] = Field(max_length=500)  # plant ids, first = top left
+
+
+class Garden(BaseModel):
+    settings: GardenSettings
+    plants: list[PlantSummary]
+    reminder_interval_days: int
 
 
 class LatLng(BaseModel):
@@ -291,3 +327,43 @@ class AlertReview(BaseModel):
 
 class AlertDecision(BaseModel):
     decision: Literal["approve", "dismiss"]
+
+
+# Notifications (the bell) and reminder settings ---------------------------------
+class Notification(BaseModel):
+    id: str
+    kind: str  # "plant_update" for the bi-weekly reminder
+    title: str
+    body: str
+    link: str | None = None  # app path to open, e.g. /plants/<id>
+    plant_id: str | None = None
+    created_at: datetime
+    read: bool
+
+
+class NotificationList(BaseModel):
+    unread: int
+    items: list[Notification]
+
+
+class MarkRead(BaseModel):
+    ids: list[str] | None = Field(default=None, max_length=200)  # null = mark everything read
+
+
+class Preferences(BaseModel):
+    email: str
+    email_reminders: bool
+    reminder_interval_days: int
+
+
+class PreferencesUpdate(BaseModel):
+    email_reminders: bool
+
+
+class ReminderJobResult(BaseModel):
+    plants_reminded: int
+    people: int
+    emails_sent: int
+    emails_failed: int
+    expired_sessions_removed: int
+    old_guests_removed: int

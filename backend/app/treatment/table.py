@@ -31,7 +31,7 @@ SEED_FILE = Path(__file__).parent.parent / "data" / "treatments.json"
 def check_step(step: dict, today: date | None = None, list_version: str | None = None,
                valid_days: int | None = None) -> tuple[bool, bool, list[str]]:
     """Returns (legal_ok, suitable_ok, problems) for one step."""
-    today = today or date.today()
+    today = today or datetime.now(timezone.utc).date()
     list_version = settings.allowable_list_version if list_version is None else list_version
     valid_days = settings.review_valid_days if valid_days is None else valid_days
     problems: list[str] = []
@@ -82,6 +82,14 @@ class TreatmentTable:
         data = seed if seed is not None else json.loads(SEED_FILE.read_text())
         self.entries: dict[str, dict] = {label: {"version": 1, **copy.deepcopy(e)} for label, e in data.items()}
         self.log: list[dict] = []
+
+    def apply_changes(self, changes: list[dict]) -> None:
+        """Replays administrator edits saved in the database (oldest first), so they survive restarts."""
+        for c in changes:
+            self.entries[c["label"]] = {"version": c["version"], "summary": c["entry"]["summary"],
+                                        "steps": c["entry"]["steps"]}
+            self.log.append({"label": c["label"], "version": c["version"], "changed_by": c["changed_by"],
+                             "changed_at": c["changed_at"]})
 
     def get(self, label: str) -> dict | None:
         return self.entries.get(label)

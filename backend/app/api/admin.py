@@ -21,7 +21,7 @@ from app.schemas import (
     TreatmentEntryIn,
     TreatmentReport,
 )
-from app.store import Store
+from app.store import Store, now_utc
 from app.treatment.table import TreatmentTable, check_step
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -37,7 +37,8 @@ def get_table() -> TreatmentTable:
 @router.get("/requests", response_model=RequestSummary)
 def request_summary(_: dict = Depends(admin_user), store: Store = Depends(get_store)) -> RequestSummary:
     groups: dict[tuple[str, str], list[dict]] = {}
-    for r in store.requests:
+    requests = store.list_requests()
+    for r in requests:
         groups.setdefault((r["kind"], r["name"]), []).append(r)
     rows = [
         RequestSummaryRow(kind=kind, name=name, requests=len(items), users=len({i["user_id"] for i in items}),
@@ -45,7 +46,7 @@ def request_summary(_: dict = Depends(admin_user), store: Store = Depends(get_st
         for (kind, name), items in groups.items()
     ]
     rows.sort(key=lambda r: (-r.users, -r.requests, r.name))
-    return RequestSummary(total=len(store.requests), rows=rows)
+    return RequestSummary(total=len(requests), rows=rows)
 
 
 # Treatment table ---------------------------------------------------------------
@@ -86,7 +87,7 @@ def get_treatment(label: str, _: dict = Depends(admin_user), table: TreatmentTab
 
 @router.put("/treatments/{label}", response_model=TreatmentChange)
 def update_treatment(label: str, body: TreatmentEntryIn, user: dict = Depends(admin_user),
-                     table: TreatmentTable = Depends(get_table)) -> TreatmentChange:
+                     table: TreatmentTable = Depends(get_table), store: Store = Depends(get_store)) -> TreatmentChange:
     if label not in BY_LABEL:
         raise AppError(404, "unknown_label", "The model has no such label.")
     for i, step in enumerate(body.steps):
@@ -94,27 +95,30 @@ def update_treatment(label: str, body: TreatmentEntryIn, user: dict = Depends(ad
             raise AppError(422, "invalid_legal_basis", f"Step {i + 1} is a product, so it needs the Allowable "
                                                        "List or a named O. Reg. 63/09 exception.")
     change = table.replace(label, body.model_dump(), changed_by=user["email"])
+    store.save_treatment_change(label, table.get(label), change)  # kept across restarts
     return TreatmentChange(**change)
 
 
 # Area alerts -------------------------------------------------------------------
 def refresh_alerts(store: Store, today: date | None = None) -> None:
     """Adds newly proposed alerts as pending. Existing ones keep their review status."""
-    today = today or date.today()
-    for p in propose_alerts(store.reports, today, settings.outbreak_min_reporters, settings.outbreak_window_days):
-        pending = next((a for a in store.alerts.values() if a["status"] == "pending"
+    today = today or now_utc().date()  # UTC, the same calendar the reports are dated in
+    reports = store.recent_reports(settings.outbreak_window_days, today)
+    alerts = store.list_alerts()
+    for p in propose_alerts(reports, today, settings.outbreak_min_reporters, settings.outbreak_window_days):
+        pending = next((a for a in alerts if a["status"] == "pending"
                         and a["label"] == p.label and a["postal_prefix"] == p.postal_prefix), None)
         if pending:  # keep the counts current while it waits
-            pending.update(users=p.users, first_report=p.first_report, last_report=p.last_report)
+            store.save_alert({**pending, "users": p.users, "first_report": p.first_report,
+                              "last_report": p.last_report})
             continue
-        decided = [a for a in store.alerts.values() if a["label"] == p.label and a["postal_prefix"] == p.postal_prefix
+        decided = [a for a in alerts if a["label"] == p.label and a["postal_prefix"] == p.postal_prefix
                    and a["last_report"] >= p.first_report]
         if decided:
             continue  # already reviewed for this wave of reports
-        alert_id = str(uuid.uuid4())
-        store.alerts[alert_id] = {"id": alert_id, "crop": p.crop, "label": p.label, "postal_prefix": p.postal_prefix,
-                                  "users": p.users, "first_report": p.first_report, "last_report": p.last_report,
-                                  "status": "pending"}
+        store.save_alert({"id": str(uuid.uuid4()), "crop": p.crop, "label": p.label, "postal_prefix": p.postal_prefix,
+                          "users": p.users, "first_report": p.first_report, "last_report": p.last_report,
+                          "status": "pending"})
 
 
 def _review(a: dict) -> AlertReview:
@@ -125,16 +129,16 @@ def _review(a: dict) -> AlertReview:
 def list_alerts(_: dict = Depends(admin_user), store: Store = Depends(get_store)):
     refresh_alerts(store)
     order = {"pending": 0, "approved": 1, "dismissed": 2}
-    return [_review(a) for a in sorted(store.alerts.values(), key=lambda a: (order[a["status"]], a["postal_prefix"]))]
+    return [_review(a) for a in sorted(store.list_alerts(), key=lambda a: (order[a["status"]], a["postal_prefix"]))]
 
 
 @router.post("/alerts/{alert_id}", response_model=AlertReview)
 def decide_alert(alert_id: str, body: AlertDecision, _: dict = Depends(admin_user),
                  store: Store = Depends(get_store)) -> AlertReview:
-    alert = store.alerts.get(alert_id)
+    alert = store.get_alert(alert_id)
     if alert is None:
         raise AppError(404, "alert_not_found", "We could not find that alert.")
     if alert["status"] != "pending":
         raise AppError(409, "already_reviewed", "This alert has already been reviewed.")
-    alert["status"] = "approved" if body.decision == "approve" else "dismissed"
+    alert = store.save_alert({**alert, "status": "approved" if body.decision == "approve" else "dismissed"})
     return _review(alert)

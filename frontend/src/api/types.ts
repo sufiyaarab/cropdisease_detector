@@ -109,6 +109,13 @@ export interface ScanResult {
   shared_postal_prefix: string | null;
 }
 
+export type Planter = "terracotta" | "glazed" | "wooden_box" | "raised_bed" | "hanging" | "stone";
+export type GardenTheme = "meadow" | "sunset" | "night" | "greenhouse" | "zen";
+export type GardenGround = "grass" | "soil" | "stone" | "sand";
+export type Decoration = "fence" | "flowers" | "butterflies" | "lanterns" | "pond" | "birdhouse" | "stepping_stones";
+/** From the newest photo check: no problem, a disease or pest, the model wasn't sure, or no checks yet. */
+export type PlantHealth = "healthy" | "problem" | "unsure" | "unchecked";
+
 export interface PlantSummary {
   id: string;
   name: string;
@@ -117,6 +124,50 @@ export interface PlantSummary {
   scan_count: number;
   latest: Candidate | null;
   latest_scan_at: string | null;
+  planter: Planter;
+  /** Order in the garden, 0 = first. */
+  position: number;
+  health: PlantHealth;
+  /** Newest photo check, or when the plant was saved. */
+  last_update_at: string;
+  /** No new photo for the reminder interval (14 days). */
+  needs_update: boolean;
+}
+
+export interface GardenSettings {
+  name: string;
+  theme: GardenTheme;
+  ground: GardenGround;
+  decorations: Decoration[];
+}
+
+export interface Garden {
+  settings: GardenSettings;
+  plants: PlantSummary[];
+  reminder_interval_days: number;
+}
+
+export interface AppNotification {
+  id: string;
+  kind: string;
+  title: string;
+  body: string;
+  /** App path to open, e.g. /plants/<id>. */
+  link: string | null;
+  plant_id: string | null;
+  created_at: string;
+  read: boolean;
+}
+
+export interface NotificationList {
+  unread: number;
+  items: AppNotification[];
+}
+
+export interface Preferences {
+  email: string;
+  email_reminders: boolean;
+  reminder_interval_days: number;
 }
 
 export interface PlantDetail extends PlantSummary {

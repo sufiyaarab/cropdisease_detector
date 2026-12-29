@@ -189,9 +189,15 @@ const FALLBACK: ReactNode = (
   </>
 );
 
-export function PlantIcon({ crop, size = 40 }: { crop: Crop; size?: number }) {
+/** Drawings that come with their own pot (the garden draws its own planter, so it hides theirs). */
+const POTTED = new Set<Crop>(["money_tree", "snake_plant", "succulent"]);
+
+/** bare: leaves out the drawing's own pot, for the garden where the plant sits in a chosen planter. */
+export function PlantIcon({ crop, size = 40, bare = false }: { crop: Crop; size?: number; bare?: boolean }) {
+  const trim = bare && POTTED.has(crop);
   return (
-    <svg className="plant-icon" width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+    <svg className="plant-icon" width={size} height={trim ? (size * 34) / 48 : size}
+      viewBox={trim ? "0 0 48 34" : "0 0 48 48"} aria-hidden="true" focusable="false">
       {ICONS[crop] ?? FALLBACK}
     </svg>
   );

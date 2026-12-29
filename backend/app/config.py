@@ -17,7 +17,8 @@ def _int(name: str, default: int) -> int:
 @dataclass(frozen=True)
 class Settings:
     allowed_origins: list[str] = field(
-        default_factory=lambda: os.getenv("ALLOWED_ORIGINS", "http://localhost:5173").split(",")
+        default_factory=lambda: [o.strip().rstrip("/") for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173").split(",")
+                                 if o.strip()]
     )
     # Below this calibrated confidence the app says "not sure" (Report 2, final concept).
     confidence_threshold: float = _float("CONFIDENCE_THRESHOLD", 0.70)
@@ -30,6 +31,40 @@ class Settings:
     # The trained model: a folder made by ml/src/train.py (model.tflite + classes/calibration/preprocess json).
     use_stub_model: bool = os.getenv("USE_STUB_MODEL", "true").lower() == "true"
     model_dir: str = os.getenv("MODEL_DIR", "")
+    # The model can also come straight from Hugging Face: when HF_MODEL_REPO is set and MODEL_DIR has no model yet,
+    # the backend downloads that revision (model.tflite + the json files, all from one upload) at start-up.
+    hf_model_repo: str = os.getenv("HF_MODEL_REPO", "")
+    hf_model_revision: str = os.getenv("HF_MODEL_REVISION", "main")  # a tag such as v0.4, or main for the latest
+    hf_token: str = os.getenv("HF_TOKEN", "")  # read token; needed while the model repo is private
+
+    # Database. Empty = keep everything in memory (local development; wiped on restart).
+    # Supabase: use the "Session pooler" connection string (Connect button in the dashboard).
+    database_url: str = os.getenv("DATABASE_URL", "")
+    auto_migrate: bool = os.getenv("AUTO_MIGRATE", "true").lower() == "true"  # apply db/migrations at start-up
+    # Scan photos when DATABASE_URL is set: "supabase" (private Storage bucket) or "database" (a table).
+    photo_store: str = os.getenv("PHOTO_STORE", "database")
+    supabase_url: str = os.getenv("SUPABASE_URL", "")
+    supabase_service_role_key: str = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")  # secret: backend only
+    supabase_bucket: str = os.getenv("SUPABASE_BUCKET", "scan-photos")
+    session_days: int = _int("SESSION_DAYS", 30)  # how long a sign-in lasts
+    guest_days: int = _int("GUEST_DAYS", 7)  # guest sessions (and their scans) are removed after this
+
+    # Links in emails, and signing unsubscribe links. SECRET_KEY must be a long random string in production.
+    app_url: str = os.getenv("APP_URL", "http://localhost:5173").rstrip("/")
+    api_public_url: str = os.getenv("API_PUBLIC_URL", "http://localhost:8000").rstrip("/")
+    secret_key: str = os.getenv("SECRET_KEY", "")
+
+    # Bi-weekly plant update reminders: in-app notifications plus one summary email per person.
+    reminder_interval_days: int = _int("REMINDER_INTERVAL_DAYS", 14)
+    # The scheduler (GitHub Actions) calls POST /jobs/reminders with this as a bearer token. Empty = job off.
+    cron_secret: str = os.getenv("CRON_SECRET", "")
+    # "console" logs emails instead of sending (development); "brevo" sends with Brevo's HTTP API
+    # (Render's free plan blocks SMTP ports, so an HTTP API is needed there).
+    email_provider: str = os.getenv("EMAIL_PROVIDER", "console")
+    brevo_api_key: str = os.getenv("BREVO_API_KEY", "")
+    email_from: str = os.getenv("EMAIL_FROM", "")  # a sender address verified in Brevo
+    email_from_name: str = os.getenv("EMAIL_FROM_NAME", "Crop Disease Monitor")
+
     # Local development only: creates a ready-made account at start-up. Set to false in production.
     seed_demo_user: bool = os.getenv("SEED_DEMO_USER", "true").lower() == "true"
     # Sign in with Google: the OAuth client ID from Google Cloud (docs/google-sign-in.md). Empty = Google sign-in off.

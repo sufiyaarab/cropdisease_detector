@@ -1,7 +1,7 @@
 import json
 import math
 import re
-from datetime import date, timedelta
+from datetime import timedelta
 from functools import lru_cache
 from pathlib import Path
 
@@ -12,7 +12,7 @@ from app.deps import current_user, get_store
 from app.errors import AppError
 from app.pipeline.classes import BY_LABEL
 from app.schemas import LatLng, OutbreakAlert, OutbreakResponse
-from app.store import Store
+from app.store import Store, now_utc
 from app.treatment.engine import build_care_plan
 
 router = APIRouter(prefix="/outbreaks", tags=["outbreaks"])
@@ -83,9 +83,9 @@ def _alert(id: str, crop: str, label: str, prefix: str, reported_on, count: int,
 def real_alerts(store: Store, searched: str) -> list[OutbreakAlert]:
     """Alerts built from shared scans by app/alerts/rule.py (ER-11). Only alerts an administrator
     approved are shown, and only while their latest report is inside the window."""
-    since = date.today() - timedelta(days=settings.outbreak_window_days - 1)
+    since = now_utc().date() - timedelta(days=settings.outbreak_window_days - 1)  # UTC, like report dates
     found = []
-    for a in store.alerts.values():
+    for a in store.list_alerts():
         area = area_of(searched, a["postal_prefix"])
         if a["status"] == "approved" and area and a["last_report"] >= since and a["label"] in BY_LABEL:
             found.append(_alert(a["id"], a["crop"], a["label"], a["postal_prefix"], a["last_report"], a["users"],

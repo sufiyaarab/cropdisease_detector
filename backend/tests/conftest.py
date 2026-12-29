@@ -1,4 +1,5 @@
 import io
+import os
 
 import numpy as np
 import pytest
@@ -57,9 +58,35 @@ def model():
     return FixedModel()
 
 
+# Set TEST_DATABASE_URL to run every API test against a real PostgreSQL database as well
+# (CI does this). Tables are emptied before each test. Never point it at a real project.
+TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL", "")
+APP_TABLES = ("notifications, treatment_changes, alerts, requests, reports, photos, scans, plants, sessions, users")
+
+
+@pytest.fixture(scope="session")
+def pg_store():
+    if not TEST_DATABASE_URL:
+        yield None
+        return
+    from app.store_pg import PostgresStore
+
+    store = PostgresStore(TEST_DATABASE_URL, pool_size=2)
+    yield store
+    store.close()
+
+
+def fresh_store(pg_store):
+    if pg_store is None:
+        return Store()
+    with pg_store.pool.connection() as conn:
+        conn.execute(f"truncate {', '.join('app.' + t.strip() for t in APP_TABLES.split(','))} cascade")
+    return pg_store
+
+
 @pytest.fixture
-def client(model, monkeypatch):
-    fresh = Store()
+def client(model, monkeypatch, pg_store):
+    fresh = fresh_store(pg_store)
     monkeypatch.setattr(deps, "store", fresh)
     app.dependency_overrides[deps.get_store] = lambda: fresh
     app.dependency_overrides[deps.get_model] = lambda: model

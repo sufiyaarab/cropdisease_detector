@@ -52,7 +52,7 @@ def login(body: Credentials, store: Store = Depends(get_store)) -> Session:
     email = _clean_email(body.email)
     user = store.check_password(email, body.password)
     if user is None:
-        existing = store.users.get(email)
+        existing = store.get_user_by_email(email)
         if existing and existing["hash"] is None:
             raise AppError(401, "use_google", "This account uses Google sign-in. Use \"Sign in with Google\".")
         raise AppError(401, "wrong_credentials", "Email or password is incorrect.")

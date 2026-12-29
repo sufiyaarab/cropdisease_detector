@@ -243,3 +243,41 @@ legend + * { clear: both; }
 .pass { color: var(--green-dark); font-weight: 600; }
 .fail { color: #b3261e; font-weight: 600; }
 .json-edit { width: 100%; min-height: 16rem; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85rem; }
+
+/* My plants header, list view (pages/PlantsPage.tsx) */
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 0.75rem; }
+.page-head h1 { margin-bottom: 0; }
+.page-head p { margin: 0; }
+.segmented.compact { grid-template-columns: auto auto; flex-shrink: 0; }
+.segmented.compact button { min-height: 36px; padding: 0 0.75rem; font-size: 0.875rem; }
+.plain-list { list-style: none; margin: 0; padding: 0; }
+.badge-due { background: #fff4d6; color: #6b4e00; border: 1px solid #e5c56a; align-self: flex-start; white-space: nowrap; }
+
+/* Notification bell (components/NotificationBell.tsx) */
+.topbar-actions { display: flex; align-items: center; gap: 0.5rem; }
+.bell { position: relative; }
+.bell-btn { position: relative; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%;
+  background: transparent; color: #fff; cursor: pointer; }
+.bell-btn:hover, .bell-btn[aria-expanded="true"] { background: rgba(255, 255, 255, 0.16); }
+.bell-btn:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+.bell-count { position: absolute; top: 5px; right: 4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px;
+  background: #ffcf4a; color: #3b2a00; font-size: 0.7rem; font-weight: 800; line-height: 18px; text-align: center;
+  box-shadow: 0 0 0 2px var(--green); }
+.bell-panel { position: absolute; right: -0.5rem; top: calc(100% + 8px); z-index: 1100; width: min(340px, calc(100vw - 1.5rem));
+  background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(28, 36, 32, 0.22); padding: 0.5rem; }
+.bell-head { display: flex; justify-content: space-between; align-items: center; padding: 0.35rem 0.5rem 0.5rem; }
+.bell-head .link-btn { width: auto; color: var(--green-dark); font-size: 0.875rem; }
+.bell-empty { padding: 0.25rem 0.5rem 0.75rem; }
+.bell-list { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+.bell-item { width: 100%; display: flex; flex-direction: column; gap: 0.1rem; text-align: left; padding: 0.6rem 0.6rem 0.6rem 1.1rem;
+  border: 0; border-radius: 10px; background: transparent; font: inherit; color: inherit; cursor: pointer; position: relative; }
+.bell-item:hover { background: var(--bg); }
+.bell-item span { font-size: 0.875rem; color: var(--muted); }
+.bell-item time { font-size: 0.75rem; color: var(--muted); }
+.bell-item.unread::before { content: ""; position: absolute; left: 0.4rem; top: 1rem; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--green); }
+.bell-item.unread strong { color: var(--green-dark); }
+.bell-pref { display: flex; gap: 0.5rem; align-items: flex-start; padding: 0.6rem 0.5rem 0.35rem; margin-top: 0.25rem;
+  border-top: 1px solid var(--line); font-size: 0.875rem; cursor: pointer; }
+.bell-pref input { width: 20px; height: 20px; margin: 0; flex-shrink: 0; accent-color: var(--green); }

@@ -667,6 +667,73 @@
           }
         }
       },
+      "patch": {
+        "tags": [
+          "plants"
+        ],
+        "summary": "Update Plant",
+        "description": "Rename a plant or change its planter in the garden.",
+        "operationId": "update_plant_plants__plant_id__patch",
+        "parameters": [
+          {
+            "name": "plant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plant Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlantUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
       "delete": {
         "tags": [
           "plants"
@@ -703,6 +770,178 @@
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/garden": {
+      "get": {
+        "tags": [
+          "plants",
+          "garden"
+        ],
+        "summary": "Get Garden",
+        "description": "The garden view of My plants: its look plus every plant, in the order the owner arranged them.",
+        "operationId": "get_garden_garden_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Garden"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/garden/settings": {
+      "put": {
+        "tags": [
+          "plants",
+          "garden"
+        ],
+        "summary": "Save Garden Settings",
+        "operationId": "save_garden_settings_garden_settings_put",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GardenSettings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenSettings"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/garden/layout": {
+      "put": {
+        "tags": [
+          "plants",
+          "garden"
+        ],
+        "summary": "Save Garden Layout",
+        "description": "Rearranges the garden. Unknown ids are ignored; plants left out keep their order after the rest.",
+        "operationId": "save_garden_layout_garden_layout_put",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GardenLayout"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Garden"
+                }
+              }
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -1248,6 +1487,271 @@
         }
       }
     },
+    "/notifications": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "List Notifications",
+        "operationId": "list_notifications_notifications_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/read": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Mark Read",
+        "operationId": "mark_read_notifications_read_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkRead"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/preferences": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Get Preferences",
+        "operationId": "get_preferences_me_preferences_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preferences"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Save Preferences",
+        "operationId": "save_preferences_me_preferences_put",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreferencesUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preferences"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jobs/reminders": {
+      "post": {
+        "tags": [
+          "notifications",
+          "jobs"
+        ],
+        "summary": "Reminders Job",
+        "description": "Called once a day by the scheduler with `Authorization: Bearer <CRON_SECRET>`. Safe to call again.",
+        "operationId": "reminders_job_jobs_reminders_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderJobResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "tags": [
@@ -1615,6 +2119,100 @@
         ],
         "title": "DiseaseVisuals"
       },
+      "Garden": {
+        "properties": {
+          "settings": {
+            "$ref": "#/components/schemas/GardenSettings"
+          },
+          "plants": {
+            "items": {
+              "$ref": "#/components/schemas/PlantSummary"
+            },
+            "type": "array",
+            "title": "Plants"
+          },
+          "reminder_interval_days": {
+            "type": "integer",
+            "title": "Reminder Interval Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "settings",
+          "plants",
+          "reminder_interval_days"
+        ],
+        "title": "Garden"
+      },
+      "GardenLayout": {
+        "properties": {
+          "order": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Order"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order"
+        ],
+        "title": "GardenLayout"
+      },
+      "GardenSettings": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Name",
+            "default": ""
+          },
+          "theme": {
+            "type": "string",
+            "enum": [
+              "meadow",
+              "sunset",
+              "night",
+              "greenhouse",
+              "zen"
+            ],
+            "title": "Theme",
+            "default": "meadow"
+          },
+          "ground": {
+            "type": "string",
+            "enum": [
+              "grass",
+              "soil",
+              "stone",
+              "sand"
+            ],
+            "title": "Ground",
+            "default": "grass"
+          },
+          "decorations": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "fence",
+                "flowers",
+                "butterflies",
+                "lanterns",
+                "pond",
+                "birdhouse",
+                "stepping_stones"
+              ]
+            },
+            "type": "array",
+            "maxItems": 7,
+            "title": "Decorations"
+          }
+        },
+        "type": "object",
+        "title": "GardenSettings"
+      },
       "GoogleCredential": {
         "properties": {
           "credential": {
@@ -1706,6 +2304,109 @@
         ],
         "title": "LeafLook",
         "description": "Inputs for the frontend's leaf drawings: leaf shape and what the spots look like."
+      },
+      "MarkRead": {
+        "properties": {
+          "ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ids"
+          }
+        },
+        "type": "object",
+        "title": "MarkRead"
+      },
+      "Notification": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "read": {
+            "type": "boolean",
+            "title": "Read"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "body",
+          "created_at",
+          "read"
+        ],
+        "title": "Notification"
+      },
+      "NotificationList": {
+        "properties": {
+          "unread": {
+            "type": "integer",
+            "title": "Unread"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Notification"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unread",
+          "items"
+        ],
+        "title": "NotificationList"
       },
       "OutbreakAlert": {
         "properties": {
@@ -1966,6 +2667,45 @@
             ],
             "title": "Latest Scan At"
           },
+          "planter": {
+            "type": "string",
+            "enum": [
+              "terracotta",
+              "glazed",
+              "wooden_box",
+              "raised_bed",
+              "hanging",
+              "stone"
+            ],
+            "title": "Planter",
+            "default": "terracotta"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position",
+            "default": 0
+          },
+          "health": {
+            "type": "string",
+            "enum": [
+              "healthy",
+              "problem",
+              "unsure",
+              "unchecked"
+            ],
+            "title": "Health",
+            "default": "unchecked"
+          },
+          "last_update_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Update At"
+          },
+          "needs_update": {
+            "type": "boolean",
+            "title": "Needs Update",
+            "default": false
+          },
           "care_plan": {
             "anyOf": [
               {
@@ -1991,7 +2731,8 @@
           "name",
           "crop",
           "created_at",
-          "scan_count"
+          "scan_count",
+          "last_update_at"
         ],
         "title": "PlantDetail"
       },
@@ -2053,6 +2794,45 @@
               }
             ],
             "title": "Latest Scan At"
+          },
+          "planter": {
+            "type": "string",
+            "enum": [
+              "terracotta",
+              "glazed",
+              "wooden_box",
+              "raised_bed",
+              "hanging",
+              "stone"
+            ],
+            "title": "Planter",
+            "default": "terracotta"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position",
+            "default": 0
+          },
+          "health": {
+            "type": "string",
+            "enum": [
+              "healthy",
+              "problem",
+              "unsure",
+              "unchecked"
+            ],
+            "title": "Health",
+            "default": "unchecked"
+          },
+          "last_update_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Update At"
+          },
+          "needs_update": {
+            "type": "boolean",
+            "title": "Needs Update",
+            "default": false
           }
         },
         "type": "object",
@@ -2061,9 +2841,122 @@
           "name",
           "crop",
           "created_at",
-          "scan_count"
+          "scan_count",
+          "last_update_at"
         ],
         "title": "PlantSummary"
+      },
+      "PlantUpdate": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "planter": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "terracotta",
+                  "glazed",
+                  "wooden_box",
+                  "raised_bed",
+                  "hanging",
+                  "stone"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planter"
+          }
+        },
+        "type": "object",
+        "title": "PlantUpdate"
+      },
+      "Preferences": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "email_reminders": {
+            "type": "boolean",
+            "title": "Email Reminders"
+          },
+          "reminder_interval_days": {
+            "type": "integer",
+            "title": "Reminder Interval Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "email_reminders",
+          "reminder_interval_days"
+        ],
+        "title": "Preferences"
+      },
+      "PreferencesUpdate": {
+        "properties": {
+          "email_reminders": {
+            "type": "boolean",
+            "title": "Email Reminders"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email_reminders"
+        ],
+        "title": "PreferencesUpdate"
+      },
+      "ReminderJobResult": {
+        "properties": {
+          "plants_reminded": {
+            "type": "integer",
+            "title": "Plants Reminded"
+          },
+          "people": {
+            "type": "integer",
+            "title": "People"
+          },
+          "emails_sent": {
+            "type": "integer",
+            "title": "Emails Sent"
+          },
+          "emails_failed": {
+            "type": "integer",
+            "title": "Emails Failed"
+          },
+          "expired_sessions_removed": {
+            "type": "integer",
+            "title": "Expired Sessions Removed"
+          },
+          "old_guests_removed": {
+            "type": "integer",
+            "title": "Old Guests Removed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plants_reminded",
+          "people",
+          "emails_sent",
+          "emails_failed",
+          "expired_sessions_removed",
+          "old_guests_removed"
+        ],
+        "title": "ReminderJobResult"
       },
       "RequestSummary": {
         "properties": {

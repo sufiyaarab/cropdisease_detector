@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import { NotificationBell } from "./NotificationBell";
 
 export function Layout() {
   const { session, isGuest, signOut } = useAuth();
@@ -13,7 +14,10 @@ export function Layout() {
       <header className="topbar">
         <NavLink to="/" className="brand">Crop Disease Monitor</NavLink>
         {session && !isGuest && (
-          <button className="link-btn" onClick={() => { signOut(); navigate("/"); }} title={session.email}>Sign out</button>
+          <div className="topbar-actions">
+            <NotificationBell />
+            <button className="link-btn" onClick={() => { signOut(); navigate("/"); }} title={session.email}>Sign out</button>
+          </div>
         )}
         {/* Guests can log in or sign up from any page, and come back to where they were. */}
         {(!session || isGuest) && !onLogin && (

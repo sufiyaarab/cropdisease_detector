@@ -15,7 +15,8 @@ Each box in the user-flow diagram, and the files that implement it.
 | Disease detection | Results (diagnosis + confidence) | `ResultPage.tsx` | `GET /scans/{id}` | `api/scans.py` |
 | Disease detection | Care plan (treatment and Ontario guidelines) | `ResultPage.tsx` | part of the scan result | `treatment/engine.py` |
 | My plants | Needs an account; guests see a sign-up prompt | `auth/AuthContext.tsx` (`RequireAccount`), `ResultPage.tsx` | 403 `account_required` | `deps.registered_user` |
-| My plants | My plants (saved plants) | `PlantsPage.tsx` | `GET /plants` | `api/plants.py` |
+| My plants | My plants: the garden (themes, planters, arrange) or a list | `PlantsPage.tsx`, `components/garden/` | `GET /garden`, `PUT /garden/settings`, `PUT /garden/layout`, `PATCH /plants/{id}` | `api/plants.py` |
+| My plants | Bi-weekly reminder: bell in the top bar + one email | `components/NotificationBell.tsx` | `GET /notifications`, `POST /notifications/read`, `GET/PUT /me/preferences`, `POST /jobs/reminders` | `api/notifications.py`, `notify/reminders.py` |
 | My plants | Plant page (photo history and results) | `PlantPage.tsx` | `GET /plants/{id}`, `GET /scans/{id}/photos/{n}` | `api/plants.py`, `api/scans.py` |
 | My plants | Add new photo (monitor progress) | `ScanPage.tsx?plant=ID` | `POST /scans` with `plant_id` | `api/scans.py` |
 | My plants | Update care plan (if condition changes) | `ResultPage.tsx`, `PlantPage.tsx` | `changed_from` in the scan result | `api/scans.py`, `api/plants.py` |
