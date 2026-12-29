@@ -124,6 +124,11 @@ export function NotificationBell() {
               <span>Also email me reminders <span className="muted">({prefs.email})</span></span>
             </label>
           )}
+          {prefs?.email_reminders && (
+            <p className="muted small bell-tip">
+              Reminder emails in Promotions or Spam? Move one to your inbox and the next ones will follow.
+            </p>
+          )}
         </div>
       )}
     </div>

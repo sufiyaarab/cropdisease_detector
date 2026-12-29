@@ -57,12 +57,14 @@ def reminder_email(user: dict, plants: list[dict], settings) -> Email:
     garden = f"{settings.app_url}/plants"
     days = settings.reminder_interval_days
     lines = [f"- {p['name']}: {settings.app_url}/plants/{p['id']}" for p in plants]
-    text = (f"Hi!\n\nIt's been {days} days or more since these plants had a new photo check:\n\n"
+    text = (f"Hi,\n\nIt's been {days} days or more since these plants had a new photo check:\n\n"
             + "\n".join(lines)
-            + "\n\nA quick new photo keeps each plant's care plan up to date and catches problems early.\n"
-            + f"Open your garden: {garden}\n\nDon't want these emails? Turn them off: {unsubscribe}\n")
+            + "\n\nTaking a new photo keeps each plant's care plan up to date and helps catch problems early.\n"
+            + f"All your plants: {garden}\n\nCrop Disease Monitor\n\n"
+            + "If this landed in Promotions or Spam, move it to your inbox so the next reminder arrives there too.\n"
+            + f"Turn off these emails: {unsubscribe}\n")
     links = [(html.escape(settings.app_url + "/plants/" + p["id"]), html.escape(p["name"])) for p in plants]
-    items = "".join(f'<li style="margin:6px 0"><a href="{url}" style="color:#23522c;font-weight:600">{name}</a></li>'
+    items = "".join(f'<li style="margin:4px 0"><a href="{url}" style="color:#23522c">{name}</a></li>'
                     for url, name in links)
     body = TEMPLATE.substitute(subject=html.escape(subject), days=days, items=items, garden_url=html.escape(garden),
                                unsubscribe_url=html.escape(unsubscribe))
