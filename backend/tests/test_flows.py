@@ -117,8 +117,12 @@ def test_plant_rules(client, auth):
 def test_outbreaks_by_postal_code(client, auth):
     body = client.get("/outbreaks", params={"postal_code": "l1h 7k4"}, headers=auth).json()
     assert body["postal_prefix"] == "L1H" and body["is_sample_data"]
-    assert len(body["alerts"]) == 2
-    assert body["alerts"][0]["reported_on"] >= body["alerts"][1]["reported_on"]
+    yours = [a for a in body["alerts"] if a["area"] == "yours"]
+    assert len(yours) == 2 and all(a["is_sample"] for a in yours)
+    assert yours[0]["reported_on"] >= yours[1]["reported_on"]
+    # L1G (next door in Oshawa) is listed as nearby, after the searched area.
+    assert [a["postal_prefix"] for a in body["alerts"] if a["area"] == "nearby"] == ["L1G"]
+    assert body["alerts"][-1]["area"] == "nearby"
     assert client.get("/outbreaks", params={"postal_code": "P0T"}, headers=auth).json()["alerts"] == []
 
 

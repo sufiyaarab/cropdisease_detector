@@ -1,19 +1,3 @@
-"""Turns validated photos into a diagnosis: model, leaf tiles, averaging, thresholds.
-
-Decision rule (same as ml/src/metrics.py, where the numbers in the model's metrics.json come from):
-  - top class is a disease and its confidence >= threshold (0.70)          -> diagnosed
-  - top class is healthy and its confidence >= the crop's healthy threshold -> diagnosed healthy
-  - otherwise                                                               -> not sure
-The healthy threshold is higher than 0.70 because calling a sick leaf healthy costs more than a false alarm.
-
-Crops without their own disease head (oats, canola, house plants) get the general symptom head's answer
-(classes.head_for); the model does that routing itself, so this file always passes the crop.
-
-Photos with several leaves: the whole photo is shrunk to 224 x 224, so one small sick leaf can disappear.
-With tiles on, the photo is also checked as overlapping close-ups (a grid of half-size tiles). A tile only counts
-when the plant head sees the chosen crop in it, and it only replaces the whole-photo answer when it shows a
-disease with confidence >= threshold and more disease than the whole photo.
-"""
 from dataclasses import dataclass
 
 import numpy as np

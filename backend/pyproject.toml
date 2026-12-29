@@ -12,3 +12,4 @@ testpaths = ["tests"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["E501"]
+"tests/conftest.py" = ["E501", "E402"]  # settings are cleared before the app is imported

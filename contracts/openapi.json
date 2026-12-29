@@ -87,6 +87,69 @@
         }
       }
     },
+    "/auth/google": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Google",
+        "operationId": "google_auth_google_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleCredential"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/guest": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Guest",
+        "description": "Starts a guest session so people can use the app straight away, without an account.",
+        "operationId": "guest_auth_guest_post",
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/logout": {
       "post": {
         "tags": [
@@ -309,6 +372,134 @@
         }
       }
     },
+    "/scans/{scan_id}/share": {
+      "post": {
+        "tags": [
+          "scans"
+        ],
+        "summary": "Share Scan",
+        "description": "Opt-in: adds this diagnosis to local outbreak alerts. Only the first 3 postal code characters are kept.",
+        "operationId": "share_scan_scans__scan_id__share_post",
+        "parameters": [
+          {
+            "name": "scan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Scan Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/scans/{scan_id}/attention": {
+      "post": {
+        "tags": [
+          "scans"
+        ],
+        "summary": "Make Attention",
+        "description": "\"AI focus\" on demand (E1): the heatmap is the slowest step, so it runs only when the user asks for it.",
+        "operationId": "make_attention_scans__scan_id__attention_post",
+        "parameters": [
+          {
+            "name": "scan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Scan Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Attention"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/plants": {
       "post": {
         "tags": [
@@ -476,6 +667,73 @@
           }
         }
       },
+      "patch": {
+        "tags": [
+          "plants"
+        ],
+        "summary": "Update Plant",
+        "description": "Rename a plant or change its planter in the garden.",
+        "operationId": "update_plant_plants__plant_id__patch",
+        "parameters": [
+          {
+            "name": "plant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plant Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlantUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
       "delete": {
         "tags": [
           "plants"
@@ -526,6 +784,178 @@
         }
       }
     },
+    "/garden": {
+      "get": {
+        "tags": [
+          "plants",
+          "garden"
+        ],
+        "summary": "Get Garden",
+        "description": "The garden view of My plants: its look plus every plant, in the order the owner arranged them.",
+        "operationId": "get_garden_garden_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Garden"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/garden/settings": {
+      "put": {
+        "tags": [
+          "plants",
+          "garden"
+        ],
+        "summary": "Save Garden Settings",
+        "operationId": "save_garden_settings_garden_settings_put",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GardenSettings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GardenSettings"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/garden/layout": {
+      "put": {
+        "tags": [
+          "plants",
+          "garden"
+        ],
+        "summary": "Save Garden Layout",
+        "description": "Rearranges the garden. Unknown ids are ignored; plants left out keep their order after the rest.",
+        "operationId": "save_garden_layout_garden_layout_put",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GardenLayout"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Garden"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/outbreaks": {
       "get": {
         "tags": [
@@ -542,6 +972,23 @@
               "type": "string",
               "maxLength": 10,
               "title": "Postal Code"
+            }
+          },
+          {
+            "name": "crop",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Crop"
             }
           },
           {
@@ -585,6 +1032,726 @@
         }
       }
     },
+    "/requests": {
+      "post": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Create Request",
+        "operationId": "create_request_requests_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportRequestCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportRequest"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/requests": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Request Summary",
+        "operationId": "request_summary_admin_requests_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/treatments": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Treatment Report",
+        "operationId": "treatment_report_admin_treatments_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TreatmentReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/treatments/log": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Treatment Log",
+        "operationId": "treatment_log_admin_treatments_log_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TreatmentChange"
+                  },
+                  "title": "Response Treatment Log Admin Treatments Log Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/treatments/{label}": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Get Treatment",
+        "operationId": "get_treatment_admin_treatments__label__get",
+        "parameters": [
+          {
+            "name": "label",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Label"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TreatmentEntryIn"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Update Treatment",
+        "operationId": "update_treatment_admin_treatments__label__put",
+        "parameters": [
+          {
+            "name": "label",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Label"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TreatmentEntryIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TreatmentChange"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/alerts": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List Alerts",
+        "operationId": "list_alerts_admin_alerts_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AlertReview"
+                  },
+                  "title": "Response List Alerts Admin Alerts Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/alerts/{alert_id}": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Decide Alert",
+        "operationId": "decide_alert_admin_alerts__alert_id__post",
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Alert Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertDecision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertReview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "List Notifications",
+        "operationId": "list_notifications_notifications_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/read": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Mark Read",
+        "operationId": "mark_read_notifications_read_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkRead"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/preferences": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Get Preferences",
+        "operationId": "get_preferences_me_preferences_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preferences"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Save Preferences",
+        "operationId": "save_preferences_me_preferences_put",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreferencesUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preferences"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jobs/reminders": {
+      "post": {
+        "tags": [
+          "notifications",
+          "jobs"
+        ],
+        "summary": "Reminders Job",
+        "description": "Called once a day by the scheduler with `Authorization: Bearer <CRON_SECRET>`. Safe to call again.",
+        "operationId": "reminders_job_jobs_reminders_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderJobResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "tags": [
@@ -611,6 +1778,97 @@
   },
   "components": {
     "schemas": {
+      "AlertDecision": {
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "dismiss"
+            ],
+            "title": "Decision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision"
+        ],
+        "title": "AlertDecision"
+      },
+      "AlertReview": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "crop": {
+            "type": "string",
+            "enum": [
+              "tomato",
+              "apple",
+              "corn",
+              "wheat",
+              "barley",
+              "soybean",
+              "oats",
+              "canola",
+              "money_tree",
+              "snake_plant",
+              "rattlesnake_plant",
+              "succulent"
+            ],
+            "title": "Crop"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "postal_prefix": {
+            "type": "string",
+            "title": "Postal Prefix"
+          },
+          "users": {
+            "type": "integer",
+            "title": "Users"
+          },
+          "first_report": {
+            "type": "string",
+            "format": "date",
+            "title": "First Report"
+          },
+          "last_report": {
+            "type": "string",
+            "format": "date",
+            "title": "Last Report"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "dismissed"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "crop",
+          "label",
+          "display_name",
+          "postal_prefix",
+          "users",
+          "first_report",
+          "last_report",
+          "status"
+        ],
+        "title": "AlertReview"
+      },
       "Attention": {
         "properties": {
           "photo_index": {
@@ -740,6 +1998,11 @@
           "disclaimer": {
             "type": "string",
             "title": "Disclaimer"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version",
+            "default": 1
           }
         },
         "type": "object",
@@ -797,6 +2060,18 @@
             "maxLength": 128,
             "minLength": 8,
             "title": "Password"
+          },
+          "guest_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guest Token"
           }
         },
         "type": "object",
@@ -844,6 +2119,127 @@
         ],
         "title": "DiseaseVisuals"
       },
+      "Garden": {
+        "properties": {
+          "settings": {
+            "$ref": "#/components/schemas/GardenSettings"
+          },
+          "plants": {
+            "items": {
+              "$ref": "#/components/schemas/PlantSummary"
+            },
+            "type": "array",
+            "title": "Plants"
+          },
+          "reminder_interval_days": {
+            "type": "integer",
+            "title": "Reminder Interval Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "settings",
+          "plants",
+          "reminder_interval_days"
+        ],
+        "title": "Garden"
+      },
+      "GardenLayout": {
+        "properties": {
+          "order": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Order"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order"
+        ],
+        "title": "GardenLayout"
+      },
+      "GardenSettings": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Name",
+            "default": ""
+          },
+          "theme": {
+            "type": "string",
+            "enum": [
+              "meadow",
+              "sunset",
+              "night",
+              "greenhouse",
+              "zen"
+            ],
+            "title": "Theme",
+            "default": "meadow"
+          },
+          "ground": {
+            "type": "string",
+            "enum": [
+              "grass",
+              "soil",
+              "stone",
+              "sand"
+            ],
+            "title": "Ground",
+            "default": "grass"
+          },
+          "decorations": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "fence",
+                "flowers",
+                "butterflies",
+                "lanterns",
+                "pond",
+                "birdhouse",
+                "stepping_stones"
+              ]
+            },
+            "type": "array",
+            "maxItems": 7,
+            "title": "Decorations"
+          }
+        },
+        "type": "object",
+        "title": "GardenSettings"
+      },
+      "GoogleCredential": {
+        "properties": {
+          "credential": {
+            "type": "string",
+            "maxLength": 4096,
+            "title": "Credential"
+          },
+          "guest_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guest Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "credential"
+        ],
+        "title": "GoogleCredential",
+        "description": "The ID token from \"Sign in with Google\" (Google Identity Services)."
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -856,6 +2252,24 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "LatLng": {
+        "properties": {
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          },
+          "lng": {
+            "type": "number",
+            "title": "Lng"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "title": "LatLng"
       },
       "LeafLook": {
         "properties": {
@@ -891,6 +2305,109 @@
         "title": "LeafLook",
         "description": "Inputs for the frontend's leaf drawings: leaf shape and what the spots look like."
       },
+      "MarkRead": {
+        "properties": {
+          "ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ids"
+          }
+        },
+        "type": "object",
+        "title": "MarkRead"
+      },
+      "Notification": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "read": {
+            "type": "boolean",
+            "title": "Read"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "body",
+          "created_at",
+          "read"
+        ],
+        "title": "Notification"
+      },
+      "NotificationList": {
+        "properties": {
+          "unread": {
+            "type": "integer",
+            "title": "Unread"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Notification"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unread",
+          "items"
+        ],
+        "title": "NotificationList"
+      },
       "OutbreakAlert": {
         "properties": {
           "id": {
@@ -923,6 +2440,15 @@
             "type": "string",
             "title": "Display Name"
           },
+          "category": {
+            "type": "string",
+            "enum": [
+              "disease",
+              "pest",
+              "healthy"
+            ],
+            "title": "Category"
+          },
           "postal_prefix": {
             "type": "string",
             "title": "Postal Prefix"
@@ -939,6 +2465,41 @@
           "note": {
             "type": "string",
             "title": "Note"
+          },
+          "area": {
+            "type": "string",
+            "enum": [
+              "yours",
+              "nearby"
+            ],
+            "title": "Area"
+          },
+          "is_sample": {
+            "type": "boolean",
+            "title": "Is Sample"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LatLng"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary",
+            "default": ""
+          },
+          "tips": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tips",
+            "default": []
           }
         },
         "type": "object",
@@ -947,10 +2508,13 @@
           "crop",
           "label",
           "display_name",
+          "category",
           "postal_prefix",
           "reported_on",
           "report_count",
-          "note"
+          "note",
+          "area",
+          "is_sample"
         ],
         "title": "OutbreakAlert"
       },
@@ -959,6 +2523,20 @@
           "postal_prefix": {
             "type": "string",
             "title": "Postal Prefix"
+          },
+          "center": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LatLng"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "window_days": {
+            "type": "integer",
+            "title": "Window Days"
           },
           "alerts": {
             "items": {
@@ -975,6 +2553,7 @@
         "type": "object",
         "required": [
           "postal_prefix",
+          "window_days",
           "alerts",
           "is_sample_data"
         ],
@@ -1088,6 +2667,45 @@
             ],
             "title": "Latest Scan At"
           },
+          "planter": {
+            "type": "string",
+            "enum": [
+              "terracotta",
+              "glazed",
+              "wooden_box",
+              "raised_bed",
+              "hanging",
+              "stone"
+            ],
+            "title": "Planter",
+            "default": "terracotta"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position",
+            "default": 0
+          },
+          "health": {
+            "type": "string",
+            "enum": [
+              "healthy",
+              "problem",
+              "unsure",
+              "unchecked"
+            ],
+            "title": "Health",
+            "default": "unchecked"
+          },
+          "last_update_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Update At"
+          },
+          "needs_update": {
+            "type": "boolean",
+            "title": "Needs Update",
+            "default": false
+          },
           "care_plan": {
             "anyOf": [
               {
@@ -1113,7 +2731,8 @@
           "name",
           "crop",
           "created_at",
-          "scan_count"
+          "scan_count",
+          "last_update_at"
         ],
         "title": "PlantDetail"
       },
@@ -1175,6 +2794,45 @@
               }
             ],
             "title": "Latest Scan At"
+          },
+          "planter": {
+            "type": "string",
+            "enum": [
+              "terracotta",
+              "glazed",
+              "wooden_box",
+              "raised_bed",
+              "hanging",
+              "stone"
+            ],
+            "title": "Planter",
+            "default": "terracotta"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position",
+            "default": 0
+          },
+          "health": {
+            "type": "string",
+            "enum": [
+              "healthy",
+              "problem",
+              "unsure",
+              "unchecked"
+            ],
+            "title": "Health",
+            "default": "unchecked"
+          },
+          "last_update_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Update At"
+          },
+          "needs_update": {
+            "type": "boolean",
+            "title": "Needs Update",
+            "default": false
           }
         },
         "type": "object",
@@ -1183,9 +2841,187 @@
           "name",
           "crop",
           "created_at",
-          "scan_count"
+          "scan_count",
+          "last_update_at"
         ],
         "title": "PlantSummary"
+      },
+      "PlantUpdate": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "planter": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "terracotta",
+                  "glazed",
+                  "wooden_box",
+                  "raised_bed",
+                  "hanging",
+                  "stone"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planter"
+          }
+        },
+        "type": "object",
+        "title": "PlantUpdate"
+      },
+      "Preferences": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "email_reminders": {
+            "type": "boolean",
+            "title": "Email Reminders"
+          },
+          "reminder_interval_days": {
+            "type": "integer",
+            "title": "Reminder Interval Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "email_reminders",
+          "reminder_interval_days"
+        ],
+        "title": "Preferences"
+      },
+      "PreferencesUpdate": {
+        "properties": {
+          "email_reminders": {
+            "type": "boolean",
+            "title": "Email Reminders"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email_reminders"
+        ],
+        "title": "PreferencesUpdate"
+      },
+      "ReminderJobResult": {
+        "properties": {
+          "plants_reminded": {
+            "type": "integer",
+            "title": "Plants Reminded"
+          },
+          "people": {
+            "type": "integer",
+            "title": "People"
+          },
+          "emails_sent": {
+            "type": "integer",
+            "title": "Emails Sent"
+          },
+          "emails_failed": {
+            "type": "integer",
+            "title": "Emails Failed"
+          },
+          "expired_sessions_removed": {
+            "type": "integer",
+            "title": "Expired Sessions Removed"
+          },
+          "old_guests_removed": {
+            "type": "integer",
+            "title": "Old Guests Removed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plants_reminded",
+          "people",
+          "emails_sent",
+          "emails_failed",
+          "expired_sessions_removed",
+          "old_guests_removed"
+        ],
+        "title": "ReminderJobResult"
+      },
+      "RequestSummary": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/RequestSummaryRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "rows"
+        ],
+        "title": "RequestSummary"
+      },
+      "RequestSummaryRow": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "crop",
+              "condition"
+            ],
+            "title": "Kind"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "requests": {
+            "type": "integer",
+            "title": "Requests"
+          },
+          "users": {
+            "type": "integer",
+            "title": "Users"
+          },
+          "first_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "First At"
+          },
+          "last_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "name",
+          "requests",
+          "users",
+          "first_at",
+          "last_at"
+        ],
+        "title": "RequestSummaryRow"
       },
       "ScanResult": {
         "properties": {
@@ -1327,6 +3163,17 @@
                 "type": "null"
               }
             ]
+          },
+          "shared_postal_prefix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shared Postal Prefix"
           }
         },
         "type": "object",
@@ -1352,6 +3199,20 @@
           "email": {
             "type": "string",
             "title": "Email"
+          },
+          "is_guest": {
+            "type": "boolean",
+            "title": "Is Guest",
+            "default": false
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "gardener",
+              "admin"
+            ],
+            "title": "Role",
+            "default": "gardener"
           }
         },
         "type": "object",
@@ -1406,6 +3267,20 @@
         "title": "Severity",
         "description": "Estimated share of the leaf with spots. A colour count for now, so always labelled an estimate."
       },
+      "ShareRequest": {
+        "properties": {
+          "postal_code": {
+            "type": "string",
+            "maxLength": 10,
+            "title": "Postal Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "postal_code"
+        ],
+        "title": "ShareRequest"
+      },
       "SpotBox": {
         "properties": {
           "x": {
@@ -1434,6 +3309,334 @@
         ],
         "title": "SpotBox",
         "description": "A spot found on the photo, as a box in 0..1 photo coordinates (x, y = top left)."
+      },
+      "StepCheck": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "practice",
+              "product"
+            ],
+            "title": "Kind"
+          },
+          "legal_ok": {
+            "type": "boolean",
+            "title": "Legal Ok"
+          },
+          "suitable_ok": {
+            "type": "boolean",
+            "title": "Suitable Ok"
+          },
+          "problems": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Problems"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "kind",
+          "legal_ok",
+          "suitable_ok",
+          "problems"
+        ],
+        "title": "StepCheck"
+      },
+      "SupportRequest": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "crop",
+              "condition"
+            ],
+            "title": "Kind"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "created_at"
+        ],
+        "title": "SupportRequest"
+      },
+      "SupportRequestCreate": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "crop",
+              "condition"
+            ],
+            "title": "Kind"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "scan_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scan Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "name"
+        ],
+        "title": "SupportRequestCreate"
+      },
+      "TreatmentChange": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "changed_by": {
+            "type": "string",
+            "title": "Changed By"
+          },
+          "changed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Changed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "version",
+          "changed_by",
+          "changed_at"
+        ],
+        "title": "TreatmentChange"
+      },
+      "TreatmentEntryCheck": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/StepCheck"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "passing": {
+            "type": "integer",
+            "title": "Passing"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "version",
+          "steps",
+          "passing",
+          "total"
+        ],
+        "title": "TreatmentEntryCheck"
+      },
+      "TreatmentEntryIn": {
+        "properties": {
+          "summary": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Summary"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/TreatmentStepIn"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Steps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "summary",
+          "steps"
+        ],
+        "title": "TreatmentEntryIn"
+      },
+      "TreatmentReport": {
+        "properties": {
+          "allowable_list_version": {
+            "type": "string",
+            "title": "Allowable List Version"
+          },
+          "steps_total": {
+            "type": "integer",
+            "title": "Steps Total"
+          },
+          "steps_passing": {
+            "type": "integer",
+            "title": "Steps Passing"
+          },
+          "pass_rate": {
+            "type": "number",
+            "title": "Pass Rate"
+          },
+          "labels_with_plan": {
+            "type": "integer",
+            "title": "Labels With Plan"
+          },
+          "labels_total": {
+            "type": "integer",
+            "title": "Labels Total"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/TreatmentEntryCheck"
+            },
+            "type": "array",
+            "title": "Entries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "allowable_list_version",
+          "steps_total",
+          "steps_passing",
+          "pass_rate",
+          "labels_with_plan",
+          "labels_total",
+          "entries"
+        ],
+        "title": "TreatmentReport",
+        "description": "E6: share of treatment steps that pass both checks. A product is never shown unless both pass."
+      },
+      "TreatmentStepIn": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Detail"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "practice",
+              "product"
+            ],
+            "title": "Kind"
+          },
+          "legal_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "non_chemical_practice",
+                  "allowable_list",
+                  "o_reg_63_09_exception"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legal Basis"
+          },
+          "legal_reference": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Legal Reference",
+            "default": ""
+          },
+          "allowable_list_version": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Allowable List Version",
+            "default": ""
+          },
+          "suitability_source": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Suitability Source",
+            "default": ""
+          },
+          "reviewed_by": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Reviewed By",
+            "default": ""
+          },
+          "reviewed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "detail",
+          "kind"
+        ],
+        "title": "TreatmentStepIn"
       },
       "ValidationError": {
         "properties": {

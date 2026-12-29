@@ -1,14 +1,3 @@
-"""The classes each model head can predict, and which head diagnoses which crop.
-
-The order of each list is part of the model contract (contracts/model_io.md):
-the real model must output its scores in exactly this order.
-
-Heads:
-  - one disease head per crop with disease data (tomato, apple, corn, wheat, barley, soybean)
-  - "general": a symptom head (healthy, leaf spot, rust, ...) that works on any plant. Plants without
-    their own disease head (oats, canola, the house plants) are diagnosed with it.
-  - the plant head (PLANT_CLASSES): which plant is in the photo.
-"""
 from dataclasses import dataclass
 
 

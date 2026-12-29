@@ -1,0 +1,120 @@
+# Render Blueprint: the API, the app and the landing page, all on Render's free plan.
+# Render dashboard > New > Blueprint > pick this repo and branch. Render asks for every value
+# marked `sync: false` (secrets and URLs) the first time; the rest comes from here.
+#
+# Free plan notes: the API sleeps after 15 minutes without visits and takes about a minute to
+# wake up. The two static sites never sleep. The database is Supabase (not Render Postgres,
+# whose free databases expire after 30 days).
+
+services:
+  # Backend (FastAPI) -------------------------------------------------------------
+  - type: web
+    name: cropdisease-api
+    runtime: python
+    plan: free
+    region: virginia      # same area as the Supabase project (us-east-1), so database calls are fast
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
+    healthCheckPath: /health
+    autoDeploy: true
+    buildFilter:
+      paths: ["backend/**", "db/**"]
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      # Model: downloaded from Hugging Face at start-up (model.tflite + json, one revision).
+      - key: USE_STUB_MODEL
+        value: "false"
+      - key: HF_MODEL_REPO
+        value: cropdiseasedetectors/crop-disease-model
+      - key: HF_MODEL_REVISION
+        value: v0.4
+      - key: HF_TOKEN
+        sync: false
+      # Speed on the free plan's small CPU: skip the extra close-up passes. Turn back on with a paid instance.
+      - key: TILE_SCAN
+        value: "false"
+      - key: ATTENTION_ON_DEMAND
+        value: "true"
+      # Database and photos (Supabase)
+      - key: DATABASE_URL
+        sync: false
+      - key: PHOTO_STORE
+        value: supabase
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_BUCKET
+        value: scan-photos
+      # Sign-in
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: SEED_DEMO_USER
+        value: "false"
+      # Where the app lives (used for CORS and links in emails)
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: API_PUBLIC_URL
+        sync: false
+      # Secrets Render makes up for you
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
+      # Reminder emails (Brevo HTTP API; Render's free plan blocks SMTP)
+      - key: EMAIL_PROVIDER
+        value: brevo
+      - key: BREVO_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: EMAIL_FROM_NAME
+        value: Crop Disease Monitor
+      - key: OUTBREAK_SAMPLE_DATA
+        value: "false"
+
+  # Frontend (React app) ----------------------------------------------------------
+  - type: web
+    name: cropdisease-app
+    runtime: static
+    buildCommand: cd frontend && npm ci && npm run build
+    staticPublishPath: frontend/dist
+    buildFilter:
+      paths: ["frontend/**"]
+    routes:
+      - type: rewrite        # single-page app: every path loads index.html
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+    envVars:
+      - key: VITE_API_BASE_URL
+        sync: false
+      - key: VITE_GOOGLE_CLIENT_ID
+        sync: false
+
+  # Landing page ------------------------------------------------------------------
+  - type: web
+    name: cropdisease-landing
+    runtime: static
+    # Points the "Try the demo" and "Log in" links at the hosted app (APP_URL without a trailing slash).
+    buildCommand: sed -i "s#http://localhost:5173#$APP_URL#g" landing/index.html
+    staticPublishPath: landing
+    buildFilter:
+      paths: ["landing/**"]
+    envVars:
+      - key: APP_URL
+        sync: false
